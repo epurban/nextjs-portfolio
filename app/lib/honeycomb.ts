@@ -119,9 +119,10 @@ export class Honeycomb {
       return;
     }
     const current = this.activeSlot();
-    if (cycle) this.activeFor += seconds;
+    if (current && !cycle) return;
+    this.activeFor += seconds;
     // Move on when its time is up, or before it shrinks away at the rim.
-    if (current && current.edge >= 0.8 && !(cycle && this.activeFor > HIGHLIGHT_SECONDS)) return;
+    if (current && current.edge >= 0.8 && this.activeFor <= HIGHLIGHT_SECONDS) return;
     // Drifting brings every skill in eventually. Standing still, some would never get a turn.
     if (!drift && cycle && this.dots.length > 1) {
       this.bringIn(this.lastActive.indexOf(Math.min(...this.lastActive)));

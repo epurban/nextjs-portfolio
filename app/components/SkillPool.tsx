@@ -65,10 +65,11 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
     };
 
     // Only run while it can be seen.
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
       cancelAnimationFrame(frame);
       previous = null;
-      if (entry.isIntersecting) frame = requestAnimationFrame(draw);
+      // A busy page can deliver several at once, oldest first.
+      if (entries.at(-1)?.isIntersecting) frame = requestAnimationFrame(draw);
     });
     observer.observe(field);
     return () => {
@@ -99,7 +100,8 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key] as 1 | -1 | undefined;
-    if (!direction) return;
+    // With a modifier, arrows are browser shortcuts such as Back.
+    if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     release();
     setHeld(true);
@@ -121,6 +123,9 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
         aria-hidden
       >
         {active === null ? "Skills" : skills[active].name}
+      </p>
+      <p role="status" className="sr-only">
+        {held && active !== null && skills[active].name}
       </p>
       {/* The server lays it out 400px wide. Narrower phones hide that until the first frame has the real width. */}
       <div

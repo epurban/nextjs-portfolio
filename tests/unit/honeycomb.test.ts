@@ -61,6 +61,15 @@ describe("Honeycomb", () => {
     expect(nearest).toBeGreaterThan(62);
   });
 
+  it("keeps a dot near the rim highlighted after the pointer leaves, if it isn't cycling", () => {
+    const honeycomb = new Honeycomb(50);
+    const rim = honeycomb.dots.findIndex(({ scale }) => scale > 0.55 && scale < 0.75);
+    const { x, y } = honeycomb.dots[rim];
+    const still = { drift: false, cycle: false };
+    expect(run(honeycomb, 1, { ...still, pointer: { x, y } })).toEqual([rim]);
+    expect(run(honeycomb, 5, still)).toEqual([rim]);
+  });
+
   it("stands still when told not to drift or cycle", () => {
     const honeycomb = new Honeycomb(50);
     run(honeycomb, 2, { drift: false, cycle: false });

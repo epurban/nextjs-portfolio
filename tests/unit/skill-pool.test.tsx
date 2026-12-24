@@ -6,10 +6,10 @@ import { SkillPool } from "@/components/SkillPool";
 const NAMES = ["React", "Go", "Redis", "AWS", "Git"];
 const skills = NAMES.map((name) => ({ name, icon: <span>{`${name} icon`}</span> }));
 
-let setVisible: (visible: boolean) => void;
+let setVisible: (...visible: boolean[]) => void;
 class IntersectionObserverStub {
   constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
-    setVisible = (isIntersecting) => callback([{ isIntersecting }]);
+    setVisible = (...visible) => callback(visible.map((isIntersecting) => ({ isIntersecting })));
   }
   observe() {
     setVisible(true);
@@ -94,6 +94,34 @@ describe("SkillPool", () => {
     fireEvent.blur(field());
     advance(3000);
     expect(label()).not.toBe(second);
+  });
+
+  it("announces the skill to screen readers only while browsing with the keys", () => {
+    render(<SkillPool skills={skills} />);
+    advance(3000);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    fireEvent.keyDown(field(), { key: "ArrowRight" });
+    advance(50);
+    expect(screen.getByRole("status")).toHaveTextContent(label()!);
+  });
+
+  it("leaves browser shortcuts such as Alt+Left alone", () => {
+    render(<SkillPool skills={skills} />);
+    const name = label();
+    // fireEvent returns false when the default was prevented.
+    for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"]) {
+      expect(fireEvent.keyDown(field(), { key: "ArrowLeft", [modifier]: true })).toBe(true);
+    }
+    advance(50);
+    expect(label()).toBe(name);
+  });
+
+  it("goes by the latest of several visibility changes", () => {
+    render(<SkillPool skills={skills} />);
+    act(() => setVisible(false, true));
+    const name = label();
+    advance(3000);
+    expect(label()).not.toBe(name);
   });
 
   it("does nothing while it is off screen, and stops on unmount", () => {
