@@ -27,11 +27,15 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
 - **`<main>` is a stacking context**, because of its `viewTransitionName`. No z-index inside it can rise
   above the navbar. Anything that covers the page has to be portalled to `document.body`.
 - **A mouse drag ends in a click.** An element that is both draggable and clickable has to ignore it.
-- **The resume needs the internet.** `Resume.tsx` loads the pdf.js worker from unpkg at the version
+- **The resume needs the internet.** `ResumePdf.tsx` loads the pdf.js worker from unpkg at the version
   `react-pdf` depends on. The E2E fixture serves that file locally, so after a `react-pdf` upgrade also
   check that the unpkg URL exists.
+- **pdf.js has to be its legacy build**, set in `next.config.js` and in the worker URL. The modern one crashes
+  the resume page in browsers from 2025 and earlier, and current Chromium won't show it.
+  `pdfjs-dist` is a direct dependency only so that alias resolves: keep it at exactly the version `react-pdf` uses.
 - **`ResumePdf` must stay behind `ssr: false`.** Importing `react-pdf` on the server throws, and fails the build.
 - **Two packages are held back.** `typescript` stays on 6 until `typescript-eslint` supports 7 (its peer
   range is `<6.1.0`). `@types/node` stays on the major in `.nvmrc`, which is also what Vercel runs.
+- **`pnpm lint` already fails**, with 17 errors in `app/`, mostly React Compiler rules. A change should add none.
 - **`typecheck` and `build` can't run at once.** The build rewrites `.next/types`, which `tsc` reads.
-- **A push may not deploy.** Deployments so far were made with the Vercel CLI, not by a push to `main`.
+- **A push may not deploy.** Past deployments look like they came from the Vercel CLI, and PRs get no preview.

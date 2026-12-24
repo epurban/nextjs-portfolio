@@ -30,6 +30,8 @@ const slideAnimations = {
   transition: { duration: 0.35, type: "spring" as const, bounce: 0.15 },
 };
 
+const focusOnMount = (node: HTMLElement | null) => node?.focus({ preventScroll: true });
+
 export const ProjectCard = ({ description, title, logo, images, linkText, linkUrl, cutoffAtTop = false }: ProjectCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -37,6 +39,7 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
   const hydrated = useHydrated();
   // Browsers fire a click when a mouse drag ends on the element it started on.
   const wasDragged = useRef(false);
+  const openerRef = useRef<HTMLDivElement>(null);
 
   const cardCarousel = useCarousel(images.length);
   const fullscreenCarousel = useCarousel(images.length);
@@ -49,6 +52,7 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
 
   const closeFullscreen = () => {
     setIsFullscreen(false);
+    openerRef.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -89,6 +93,7 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                 onMouseLeave={() => cardCarousel.setShowControls(false)}
               >
                 <motion.div
+                  ref={openerRef}
                   className="cursor-pointer w-full h-full relative"
                   onPointerDown={() => {
                     wasDragged.current = false;
@@ -166,8 +171,21 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
-                onClick={closeFullscreen}
+                className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 outline-none"
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${title} images`}
+                ref={focusOnMount}
+                tabIndex={-1}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") closeFullscreen();
+                }}
+                onPointerDown={() => {
+                  wasDragged.current = false;
+                }}
+                onClick={() => {
+                  if (!wasDragged.current) closeFullscreen();
+                }}
                 onMouseEnter={() => fullscreenCarousel.setShowControls(true)}
                 onMouseLeave={() => fullscreenCarousel.setShowControls(false)}
               >
@@ -183,6 +201,9 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.2}
+                  onDragStart={() => {
+                    wasDragged.current = true;
+                  }}
                   onDragEnd={fullscreenCarousel.handleDragEnd}
                 >
                   <AnimatePresence>
