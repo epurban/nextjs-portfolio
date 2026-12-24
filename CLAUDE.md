@@ -30,5 +30,6 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
 - **The resume needs the internet.** `Resume.tsx` loads the pdf.js worker from unpkg at the version
   `react-pdf` depends on. The E2E fixture serves that file locally, so after a `react-pdf` upgrade also
   check that the unpkg URL exists.
+- **`pnpm lint` already fails**, with 17 errors in `app/`, mostly React Compiler rules. A change should add none.
 - **`typecheck` and `build` can't run at once.** The build rewrites `.next/types`, which `tsc` reads.
 - **A push may not deploy.** Deployments so far were made with the Vercel CLI, not by a push to `main`.

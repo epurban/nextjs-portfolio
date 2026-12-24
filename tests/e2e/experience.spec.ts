@@ -185,9 +185,25 @@ test.describe("fullscreen", () => {
     await expect(modal(page)).toHaveCount(0);
   });
 
-  test("opens from the keyboard", async ({ page }) => {
+  test("opens and closes from the keyboard, and returns focus to the card", async ({ page }) => {
     await opener(page, "Nin Online").focus();
     await page.keyboard.press("Enter");
     await expect(shownImage(modal(page))).toHaveAttribute("alt", "Nin Online Screenshot");
+    await expect(modal(page)).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(modal(page)).toHaveCount(0);
+    await expect(opener(page, "Nin Online")).toBeFocused();
+  });
+
+  test("stays open when a drag is released over the backdrop", async ({ page }) => {
+    await opener(page, "DraftKings Pick6").click();
+    await page.waitForTimeout(SLIDE_MS);
+    const frame = (await shownImage(modal(page)).boundingBox())!;
+    await page.mouse.move(frame.x + frame.width / 2, frame.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(frame.x + frame.width / 2 - 80, 3, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(SLIDE_MS);
+    await expect(modal(page)).toBeVisible();
   });
 });

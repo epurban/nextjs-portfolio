@@ -17,7 +17,7 @@ const references = (pattern: RegExp) =>
   sources.flatMap((file) => Array.from(readFileSync(path.join("app", file), "utf8").matchAll(pattern), (match) => ({ file, target: match[1] })));
 
 const publicAssets = references(/["'`]\/([\w./-]+\.(?:png|jpe?g|webp|svg|ico|pdf|webmanifest))["'`]/g);
-const localImports = references(/from\s+["']((?:@\/|\.{1,2}\/|app\/)[^"']+)["']/g);
+const localImports = references(/(?:from\s+|import\()["']((?:@\/|\.{1,2}\/|app\/)[^"']+)["']/g);
 
 describe("filename casing", () => {
   it.each(publicAssets)("public/$target, used by app/$file, exists", ({ target }) => {

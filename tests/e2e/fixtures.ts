@@ -21,10 +21,10 @@ export const test = base.extend<{ allowedErrors: RegExp[]; guard: void }>({
         if (message.type() === "error") problems.push(`console: ${message.text()} (${message.location().url})`);
       });
       page.on("response", (response) => {
-        if (response.url().startsWith(baseURL!) && response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
+        if (response.url().startsWith(new URL(baseURL!).origin) && response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
       });
       await context.route(
-        (url) => url.origin !== baseURL && url.protocol.startsWith("http"),
+        (url) => url.origin !== new URL(baseURL!).origin && url.protocol.startsWith("http"),
         (route) => route.abort(),
       );
       await context.route(`**/pdfjs-dist@${pdfjsVersion}/build/pdf.worker.min.mjs`, (route) =>
