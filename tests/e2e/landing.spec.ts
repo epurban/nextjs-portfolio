@@ -1,26 +1,5 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-
-const SKILLS = [
-  "Remix",
-  "Next.js",
-  "React",
-  "TypeScript",
-  "Tailwind",
-  "Vite",
-  "Firebase",
-  "CSS",
-  "HTML",
-  "Redis",
-  "Datadog",
-  "Go",
-  "React Native",
-  "Node.js",
-  "AWS",
-  "Git",
-  "JavaScript",
-  "Vitest",
-  "Playwright",
-];
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -28,8 +7,8 @@ test.beforeEach(async ({ page }) => {
 
 test("introduces Edward with a loaded avatar", async ({ page }) => {
   await expect(page).toHaveTitle("Edward Urban");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban,");
-  const avatar = page.getByAltText("Edward Urban Avatar");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban, 30x engineer,");
+  const avatar = page.locator("h1 img");
   await expect(avatar).toBeVisible();
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
@@ -55,64 +34,135 @@ for (const [name, href, newTab] of [
   });
 }
 
-test.describe("skill dots", () => {
-  test("shows one dot with an icon for every skill", async ({ page }) => {
-    const dots = page.getByRole("list", { name: "Skills" }).getByRole("listitem");
-    await expect(dots).toHaveCount(SKILLS.length);
-    for (const dot of await dots.all()) {
-      await expect(dot).toBeVisible();
-      const icon = await dot.locator("svg").boundingBox();
-      expect(icon?.width).toBeGreaterThan(10);
-      expect(await dot.locator("svg").evaluate((svg) => svg.querySelectorAll("path, circle, rect, polygon").length)).toBeGreaterThan(0);
-    }
+test("See how I work scrolls to the section, clear of the nav", async ({ page }) => {
+  await page.getByRole("link", { name: "See how I work" }).click();
+  const section = page.locator("#how-i-work");
+  await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect.poll(async () => Math.round((await section.boundingBox())!.y)).toBe(50);
+});
+
+test("another page opens at its top after scrolling down the homepage", async ({ page }) => {
+  await page.getByRole("link", { name: "See how I work" }).click();
+  await page.locator("#nav").getByRole("link", { name: "experience" }).click();
+  await expect(page).toHaveURL("/experience");
+  await expect.poll(() => page.locator("main").evaluate((main) => main.parentElement!.scrollTop)).toBe(0);
+});
+
+test("nothing is wider than the screen", async ({ page }) => {
+  for (const width of [page.viewportSize()!.width, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const scroller = page.locator("main").locator("..");
+    expect(await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+});
+
+test("shows the last year of GitHub contributions", async ({ page, isMobile }) => {
+  const graph = page.getByRole("img", { name: /^GitHub contribution graph: [\d,]+ contributions in the last year$/ });
+  await graph.scrollIntoViewIfNeeded();
+  await expect(graph).toBeVisible();
+  const days = graph.locator("[data-date]:visible");
+  // About a year, or six months on a phone.
+  expect(await days.count()).toBeGreaterThan(isMobile ? 180 : 360);
+  const day = days.nth(30);
+  expect((await day.boundingBox())!.width).toBeGreaterThan(8);
+  if (isMobile) await day.tap();
+  else await day.hover();
+  await expect(page.locator("figcaption")).toHaveText(/contributions? on \w+ \d+, \d{4}$/);
+});
+
+test.describe("skill honeycomb", () => {
+  const field = (page: Page) => page.getByRole("group", { name: /honeycomb/ });
+  const label = (page: Page) => page.getByTestId("active-skill");
+  /** Each drawn skill's name, centre on screen and scale. */
+  const dots = (page: Page) =>
+    field(page).evaluate((el) =>
+      Array.from(el.querySelectorAll<HTMLElement>("[data-skill]"), (dot) => {
+        const box = dot.getBoundingClientRect();
+        return { name: dot.dataset.skill!, x: box.x + box.width / 2, y: box.y + box.height / 2, scale: new DOMMatrix(getComputedStyle(dot).transform).a };
+      }).filter((dot) => dot.scale > 0),
+    );
+  /** A full-size dot near the centre that isn't highlighted. */
+  const pick = async (page: Page) => {
+    const box = (await field(page).boundingBox())!;
+    const name = await label(page).textContent();
+    return (await dots(page)).find(
+      (dot) => dot.name !== name && Math.abs(dot.scale - 1) < 0.01 && Math.hypot(dot.x - box.x - box.width / 2, dot.y - box.y - box.height / 2) < 90,
+    )!;
+  };
+
+  test("lists 50 skills and draws an icon for each", async ({ page }) => {
+    await expect(page.getByRole("list", { name: "Skills" }).getByRole("listitem")).toHaveCount(50);
+    const icons = field(page).locator("[data-skill]");
+    await expect(icons).toHaveCount(50);
+    // T3 Code's is text.
+    await expect(icons.locator("svg")).toHaveCount(49);
+    expect((await dots(page)).length).toBeGreaterThan(20);
   });
 
-  test("cycles through skill names on its own", async ({ page }) => {
-    const label = page.getByRole("list", { name: "Skills" }).locator("p").last();
-    await expect(label).not.toHaveText("Skills", { timeout: 6000 });
-    const first = await label.textContent();
-    expect(SKILLS).toContain(first);
-    await expect(label).not.toHaveText(first!, { timeout: 6000 });
+  test("drifts, brings in new skills and moves the highlight by itself", async ({ page }) => {
+    const first = await label(page).textContent();
+    const before = await dots(page);
+    await expect(label(page)).not.toHaveText(first!, { timeout: 6000 });
+    await expect
+      .poll(async () => (await dots(page)).filter(({ name }) => !before.some((dot) => dot.name === name)).length, { timeout: 15_000 })
+      .toBeGreaterThan(0);
   });
 
-  test("hovering a dot names it, grows it and pushes its neighbours away", async ({ page, isMobile }) => {
+  test("hovering a dot stops the drift, names it and grows it", async ({ page, isMobile }) => {
     test.skip(isMobile, "touch devices have no hover");
-    const pool = page.getByRole("list", { name: "Skills" });
-    const dots = pool.getByRole("listitem");
-    const offset = (i: number) =>
-      dots.nth(i).evaluate((el) => {
-        const { e, f, a } = new DOMMatrix(getComputedStyle(el).transform);
-        return { x: e, y: f, scale: a };
-      });
+    const target = await pick(page);
+    await page.mouse.move(target.x, target.y);
+    await expect(label(page)).toHaveText(target.name);
+    const find = async () => (await dots(page)).find(({ name }) => name === target.name)!;
+    await expect.poll(async () => (await find()).scale).toBeCloseTo(1.5, 1);
+    const { x } = await find();
+    await page.waitForTimeout(3000);
+    await expect(label(page)).toHaveText(target.name);
+    expect((await find()).x).toBeCloseTo(x, 0);
 
-    for (const i of [9, 4]) {
-      await page.mouse.move(0, 0);
-      await expect.poll(async () => (await offset(i)).scale).toBeCloseTo(1, 1);
-      const neighbour = await offset(i + 1);
-      const box = (await dots.nth(i).boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
-      await expect(pool.locator("p").last()).toHaveText(SKILLS[i]);
-      await expect.poll(async () => (await offset(i)).scale).toBeCloseTo(1.5, 1);
-      const pushed = await offset(i + 1);
-      expect(Math.hypot(pushed.x - neighbour.x, pushed.y - neighbour.y)).toBeGreaterThan(2);
-    }
+    await page.mouse.move(5, 5);
+    await expect(label(page)).not.toHaveText(target.name, { timeout: 6000 });
   });
 
-  test("tabbing through the dots names each one", async ({ page, isMobile }) => {
-    test.skip(isMobile, "no keyboard");
-    const pool = page.getByRole("list", { name: "Skills" });
-    await pool.getByRole("listitem").first().focus();
-    for (const i of [1, 2, 3]) {
-      await page.keyboard.press("Tab");
-      await expect(pool.getByRole("listitem").nth(i)).toBeFocused();
-      await expect(pool.locator("p").last()).toHaveText(SKILLS[i]);
-    }
-  });
-
-  test("tapping a dot names it", async ({ page, isMobile }) => {
+  test("tapping a dot names it and holds it", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch only");
-    const pool = page.getByRole("list", { name: "Skills" });
-    await pool.getByRole("listitem").nth(9).tap();
-    await expect(pool.locator("p").last()).toHaveText(SKILLS[9]);
+    await field(page).scrollIntoViewIfNeeded();
+    const target = await pick(page);
+    await page.touchscreen.tap(target.x, target.y);
+    await expect(label(page)).toHaveText(target.name);
+    await page.waitForTimeout(4000);
+    await expect(label(page)).toHaveText(target.name);
+  });
+
+  test("arrow keys browse the skills", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no keyboard");
+    await field(page).focus();
+    const names = new Set([await label(page).textContent()]);
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(async () => names.has(await label(page).textContent())).toBe(false);
+      names.add(await label(page).textContent());
+    }
+  });
+
+  test("Pause stops it", async ({ page }) => {
+    await page.getByRole("button", { name: "Pause skill animation" }).click();
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(600);
+    const [name, before] = [await label(page).textContent(), await dots(page)];
+    await page.waitForTimeout(3500);
+    expect(await dots(page)).toEqual(before);
+    await expect(label(page)).toHaveText(name!);
+  });
+
+  test("doesn't drift for people who prefer reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    const skills = async () => (await dots(page)).map(({ name }) => name);
+    const before = await skills();
+    const first = await label(page).textContent();
+    await expect(label(page)).not.toHaveText(first!, { timeout: 6000 });
+    await page.waitForTimeout(5000);
+    expect(await skills()).toEqual(before);
   });
 });

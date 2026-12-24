@@ -34,6 +34,11 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
   the resume page in browsers from 2025 and earlier, and current Chromium won't show it.
   `pdfjs-dist` is a direct dependency only so that alias resolves: keep it at exactly the version `react-pdf` uses.
 - **`ResumePdf` must stay behind `ssr: false`.** Importing `react-pdf` on the server throws, and fails the build.
+- **The contribution graph is read from GitHub's public profile markup**, because the API needs a token. The homepage
+  refetches it daily. If GitHub changes the markup, or a build can't reach it, the page logs an error and leaves the
+  graph out. So the E2E test for it needs the internet.
+- **`SkillPool` draws outside React.** `lib/honeycomb.ts` holds the motion and the component writes styles straight to the
+  dots each frame. Rendering 50 dots 60 times a second through React state would be slow.
 - **Two packages are held back.** `typescript` stays on 6 until `typescript-eslint` supports 7 (its peer
   range is `<6.1.0`). `@types/node` stays on the major in `.nvmrc`, which is also what Vercel runs.
 - **`pnpm lint` already fails**, with 17 errors in `app/`, mostly React Compiler rules. A change should add none.

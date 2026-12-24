@@ -64,7 +64,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Navbar />
             <div className="flex-1 w-full overflow-y-auto">
-              <main className="min-w-0 w-full flex flex-col px-2 md:px-0 pt-12" style={{ viewTransitionName: "page-content" }}>
+              {/* Next scrolls a new page's first element into view. The margin makes that the very top, not just below this padding. */}
+              <main className="min-w-0 w-full flex flex-col px-2 md:px-0 pt-12 *:first:scroll-mt-[100vh]" style={{ viewTransitionName: "page-content" }}>
                 {children}
               </main>
             </div>

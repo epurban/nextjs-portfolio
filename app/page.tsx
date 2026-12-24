@@ -1,116 +1,188 @@
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { ContributionGraph } from "@/components/ContributionGraph";
 import { Github, Linkedin } from "@/components/BrandIcons";
-import { Mail } from "lucide-react";
+import { SkillPool } from "@/components/SkillPool";
+import { buttonVariants } from "@/components/ui/button";
+import { getContributions } from "@/lib/contributions";
+import { cn } from "@/lib/utils";
 import {
-  RemixDark,
-  React,
-  NextJs,
-  ViteJS,
-  TailwindCSS,
-  Firebase,
-  Redis,
-  Datadog,
-  Go,
-  NodeJs,
   AWS,
-  TypeScript,
-  JavaScript,
-  Vitest,
-  Jest,
-  Playwright,
-  HTML5,
+  ClaudeAI,
+  Clerk,
+  Cloudflare,
+  CSharp,
   CSS3,
+  Datadog,
+  Docker,
+  Firebase,
+  FramerDark,
   Git,
-  // Expo,
-  WebRTC,
-  MongoDB,
+  Go,
+  HTML5,
+  JavaScript,
+  Linux,
+  N8n,
+  NextJs,
+  NodeJs,
+  OpenAI,
+  Playwright,
   PostgreSQL,
-  VercelDark,
-  Figma,
-  ReactQuery,
+  Python,
+  RadixUI,
+  React,
+  Redis,
+  RemixDark,
+  ShadcnUI,
+  Storybook,
   Supabase,
+  Swift,
+  TailwindCSS,
+  TanStack,
+  Terraform,
+  TypeScript,
+  VercelDark,
+  ViteJS,
+  VisualBasic,
+  Vitest,
+  WebRTC,
 } from "developer-icons";
-import Link from "next/link";
+import { Accessibility, ClipboardCheck, Gamepad2, GitFork, Mail, Network, NotebookPen, Plug, ScanSearch, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { SkillPool } from "./components/SkillPool";
+import Link from "next/link";
 
-export default function Page() {
+/** In the order the honeycomb introduces them. */
+const SKILLS = [
+  { name: "Claude Code", Icon: ClaudeAI },
+  { name: "Codex", Icon: OpenAI },
+  { name: "T3 Code", Icon: T3Mark },
+  { name: "Writing AI skills", Icon: NotebookPen },
+  { name: "MCP servers", Icon: Plug },
+  { name: "Parallel agents", Icon: Network },
+  { name: "Git worktrees", Icon: GitFork },
+  { name: "Agent code review", Icon: ScanSearch },
+  { name: "Plan audits", Icon: ClipboardCheck },
+  { name: "Vercel AI SDK", Icon: Sparkles },
+  { name: "n8n", Icon: N8n },
+  { name: "React", Icon: React },
+  { name: "Next.js", Icon: NextJs },
+  { name: "TypeScript", Icon: TypeScript },
+  { name: "JavaScript", Icon: JavaScript },
+  { name: "Tailwind", Icon: TailwindCSS },
+  { name: "Remix", Icon: RemixDark },
+  { name: "Vite", Icon: ViteJS },
+  { name: "Radix", Icon: RadixUI },
+  { name: "shadcn/ui", Icon: ShadcnUI },
+  { name: "Framer Motion", Icon: FramerDark },
+  { name: "TanStack", Icon: TanStack },
+  { name: "HTML", Icon: HTML5 },
+  { name: "CSS", Icon: CSS3 },
+  { name: "Storybook", Icon: Storybook },
+  { name: "Node.js", Icon: NodeJs },
+  { name: "Go", Icon: Go },
+  { name: "Python", Icon: Python },
+  { name: "Postgres", Icon: PostgreSQL },
+  { name: "Supabase", Icon: Supabase },
+  { name: "Redis", Icon: Redis },
+  { name: "Firebase", Icon: Firebase },
+  { name: "Clerk", Icon: Clerk },
+  { name: "WebRTC", Icon: WebRTC },
+  { name: "AWS", Icon: AWS },
+  { name: "Terraform", Icon: Terraform },
+  { name: "Docker", Icon: Docker },
+  { name: "Linux", Icon: Linux },
+  { name: "Cloudflare", Icon: Cloudflare },
+  { name: "Vercel", Icon: VercelDark },
+  { name: "Git", Icon: Git },
+  { name: "Datadog", Icon: Datadog },
+  { name: "Vitest", Icon: Vitest },
+  { name: "Playwright", Icon: Playwright },
+  { name: "Accessibility", Icon: Accessibility },
+  { name: "React Native", Icon: React },
+  { name: "Swift", Icon: Swift },
+  { name: "C#", Icon: CSharp },
+  { name: "Multiplayer games", Icon: Gamepad2 },
+  { name: "Visual Basic 6", Icon: VisualBasic },
+].map(({ name, Icon }) => ({ name, icon: <Icon className="size-5" /> }));
+
+/** T3 Code has no icon in either icon package. */
+function T3Mark({ className }: { className?: string }) {
+  return <span className={cn("flex items-center justify-center text-[15px] font-extrabold leading-none tracking-tighter", className)}>T3</span>;
+}
+
+const HOW_I_WORK = {
+  heading: "How one engineer ships like thirty",
+  intro:
+    "I went from merging about 2 pull requests a month to about 70. The difference is a workflow I built around T3 Code, where several agents work at once and I stay in charge of what ships.",
+  steps: [
+    { title: "I write the brief", text: "What to change, and how we’ll know it worked. The skills I’ve written handle the rest of the instructions." },
+    { title: "Agents build side by side", text: "Claude Code and Codex each get their own copy of the repo to plan, build and test in." },
+    { title: "I decide what merges", text: "A fresh agent reviews every change first. Then it’s my call." },
+  ],
+};
+
+export default async function Page() {
+  const contributions = await getContributions("epurban");
+
   return (
-    <section className="ml-[10%] mr-[10%] mt-[60px] lg:mt-[0px] flex flex-1 flex-col md:flex-row justify-center items-center gap-10 min-h-[calc(100vh-50px)]">
-      <div className="flex flex-1 flex-col justify-center max-w-xl">
-        <div className="flex flex-row items-center gap-4 mb-8">
-          <div className="w-[60px] h-[60px] bg-gray-400 rounded-full overflow-hidden flex-shrink-0">
-            <Image src="/avatar.jpeg" width={60} height={60} alt="Edward Urban Avatar" className="w-[60px] h-[60px] object-cover" priority quality={100} />
+    <>
+      <section className="mx-3 md:mx-[10%] mt-10 lg:mt-0 mb-6 lg:mb-0 flex flex-col lg:flex-row justify-center items-center gap-10 lg:min-h-[calc(100vh-50px)]">
+        <div className="flex flex-1 flex-col justify-center max-w-xl">
+          <h1 className="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
+            <span className="flex items-center gap-3 sm:gap-4">
+              <Image src="/avatar.jpeg" width={60} height={60} alt="" className="size-12 sm:size-[60px] shrink-0 rounded-full bg-gray-400 object-cover" priority quality={100} />
+              Edward Urban,
+            </span>{" "}
+            30x engineer,
+          </h1>
+          <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="#how-i-work" className={cn(buttonVariants({ size: "lg" }))}>
+              See how I work
+            </a>
+            <Link
+              href="https://github.com/epurban"
+              target="_blank"
+              aria-label="Check out my public projects"
+              title="Check out my public projects"
+              className={cn(buttonVariants({ variant: "outline" }), "flex items-center gap-2 w-10 h-10 cursor-pointer")}
+            >
+              <Github className="h-5 w-5" />
+            </Link>
+            <Link
+              href="https://www.linkedin.com/in/epurban"
+              target="_blank"
+              aria-label="Connect with me on LinkedIn"
+              title="Connect with me on LinkedIn"
+              className={cn(buttonVariants({ variant: "outline" }), "flex items-center gap-2 w-10 h-10 cursor-pointer")}
+            >
+              <Linkedin className="h-5 w-5" />
+            </Link>
+            <Link
+              href="mailto:edurbancodes@gmail.com"
+              aria-label="Shoot me an email"
+              title="Shoot me an email"
+              className={cn(buttonVariants({ variant: "outline" }), "flex items-center gap-2 w-10 h-10 cursor-pointer")}
+            >
+              <Mail className="h-5 w-5" />
+            </Link>
           </div>
-          <h1 className="text-6xl font-semibold tracking-tighter">Edward Urban,</h1>
         </div>
-        <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
-        <div className="flex items-center gap-2">
-          <Link
-            href="https://github.com/epurban"
-            target="_blank"
-            aria-label="Check out my public projects"
-            title="Check out my public projects"
-            className={cn(buttonVariants({ variant: "outline" }), "flex items-center gap-2 w-10 h-10 cursor-pointer")}
-          >
-            <Github className="h-5 w-5" />
-          </Link>
-          <Link
-            href="https://www.linkedin.com/in/epurban"
-            target="_blank"
-            aria-label="Connect with me on LinkedIn"
-            title="Connect with me on LinkedIn"
-            className={cn(buttonVariants({ variant: "outline" }), "flex items-center gap-2 w-10 h-10 cursor-pointer")}
-          >
-            <Linkedin className="h-5 w-5" />
-          </Link>
-          <Link
-            href="mailto:edurbancodes@gmail.com"
-            aria-label="Shoot me an email"
-            title="Shoot me an email"
-            className={cn(buttonVariants({ variant: "outline" }), "flex items-center gap-2 w-10 h-10 cursor-pointer")}
-          >
-            <Mail className="h-5 w-5" />
-          </Link>
+        <SkillPool skills={SKILLS} />
+      </section>
+      <section id="how-i-work" className="scroll-mt-[50px] -mx-2 md:mx-0 border-t border-border px-5 md:px-[10%] py-16 md:py-20">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter">{HOW_I_WORK.heading}</h2>
+          <p className="mb-10 max-w-[62ch]">{HOW_I_WORK.intro}</p>
+          <div className="mb-14 grid gap-x-10 gap-y-7 md:grid-cols-3">
+            {HOW_I_WORK.steps.map(({ title, text }) => (
+              <div key={title}>
+                <h3 className="mb-1 text-lg font-semibold tracking-tight">{title}</h3>
+                <p className="text-muted-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+          {contributions && <ContributionGraph days={contributions} />}
         </div>
-      </div>
-      <SkillPool
-        skills={[
-          { name: "Remix", icon: <RemixDark className="h-5 w-5" /> },
-          { name: "Next.js", icon: <NextJs className="h-5 w-5" /> },
-          { name: "React", icon: <React className="h-5 w-5" /> },
-          { name: "TypeScript", icon: <TypeScript className="h-5 w-5" /> },
-          { name: "Tailwind", icon: <TailwindCSS className="h-5 w-5" /> },
-          { name: "Vite", icon: <ViteJS className="h-5 w-5" /> },
-          { name: "Firebase", icon: <Firebase className="h-5 w-5" /> },
-          { name: "CSS", icon: <CSS3 className="h-5 w-5" /> },
-          { name: "HTML", icon: <HTML5 className="h-5 w-5" /> },
-          { name: "Redis", icon: <Redis className="h-5 w-5" /> },
-          { name: "Datadog", icon: <Datadog className="h-5 w-5" /> },
-          { name: "Go", icon: <Go className="h-5 w-5" /> },
-          { name: "React Native", icon: <React className="h-5 w-5" /> },
-          { name: "Node.js", icon: <NodeJs className="h-5 w-5" /> },
-          { name: "AWS", icon: <AWS className="h-5 w-5" /> },
-          { name: "Git", icon: <Git className="h-5 w-5" /> },
-          { name: "JavaScript", icon: <JavaScript className="h-5 w-5" /> },
-          { name: "Vitest", icon: <Vitest className="h-5 w-5" /> },
-          { name: "Playwright", icon: <Playwright className="h-5 w-5" /> },
-          // { name: "Vercel", icon: <VercelDark className="h-5 w-5" /> },
-          // { name: "Unity", icon: <Gamepad2 color="black" className="h-5 w-5" /> },
-          // { name: "Jest", icon: <Jest className="h-5 w-5" /> },
-          // { name: "New Relic", icon: <ChartPie color="black" className="h-5 w-5" /> },
-          // { name: "Figma", icon: <Figma className="h-5 w-5" /> },
-          // { name: "React Native", icon: <React className="h-5 w-5" /> },
-          // { name: "Expo", icon: <Phone color="black" className="h-5 w-5" /> },
-          // { name: "WebRTC", icon: <WebRTC className="h-5 w-5" /> },
-          // { name: "WebSockets", icon: <Cable color="black" className="h-5 w-5" /> },
-          // { name: "SQL", icon: <Cable color="black" className="h-5 w-5" /> },
-          // { name: "MongoDB", icon: <MongoDB className="h-5 w-5" /> },
-          // { name: "React Query", icon: <ReactQuery className="h-5 w-5" /> },
-          // { name: "Supabase", icon: <Supabase className="h-5 w-5" /> },
-        ]}
-      />
-    </section>
+      </section>
+    </>
   );
 }
