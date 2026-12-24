@@ -38,14 +38,14 @@ export const test = base.extend<{ allowedErrors: RegExp[]; olderBrowser: boolean
         (url) => url.origin !== new URL(baseURL!).origin && url.protocol.startsWith("http"),
         (route) => route.abort(),
       );
-      await context.route(`**/pdfjs-dist@${pdfjsVersion}/{build,legacy/build}/pdf.worker.min.mjs`, (route) =>
+      await context.route(`**/pdfjs-dist@${pdfjsVersion}/legacy/build/pdf.worker.min.mjs`, (route) =>
         route.fulfill({
           contentType: "text/javascript",
           headers: { "access-control-allow-origin": "*" },
           // Init scripts don't run in workers, so an older browser is simulated in the worker's own source.
           body:
             (olderBrowser ? `(${removeRecentBuiltIns})();\n` : "") +
-            readFileSync(requireFromReactPdf.resolve(new URL(route.request().url()).pathname.replace(/^\/pdfjs-dist@[^/]+/, "pdfjs-dist")), "utf8"),
+            readFileSync(requireFromReactPdf.resolve("pdfjs-dist/legacy/build/pdf.worker.min.mjs"), "utf8"),
         }),
       );
       // Injected by Vercel's edge, so they only exist on a deployment.
