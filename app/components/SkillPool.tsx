@@ -348,7 +348,6 @@ function AnimatedCircle({
       }}
       onMouseLeave={() => unsetHovered?.()}
       onFocus={() => {
-        console.log("focus", lastInputWasKeyboard);
         if (!lastInputWasKeyboard) return;
         setFocused();
         unsetHovered?.();

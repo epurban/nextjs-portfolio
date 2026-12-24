@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { TimelineCard, TimelineCardProps } from "@/components/TimelineCard";
 import { Brain, CirclePower } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/Tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import Link from "next/link";
 import { getYearsOfExperience } from "@/lib/utils";
 
