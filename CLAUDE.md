@@ -35,8 +35,8 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
   `pdfjs-dist` is a direct dependency only so that alias resolves: keep it at exactly the version `react-pdf` uses.
 - **`ResumePdf` must stay behind `ssr: false`.** Importing `react-pdf` on the server throws, and fails the build.
 - **The contribution graph is read from GitHub's public profile markup**, because the API needs a token. The homepage
-  refetches it daily. If GitHub changes the markup, or a build can't reach it, the page logs an error and leaves the
-  graph out. So the E2E test for it needs the internet.
+  refetches it daily. If GitHub changes the markup or can't be reached, a build leaves the graph out and logs an error,
+  while a daily refresh fails and keeps the last good page. The E2E test for the graph needs the internet.
 - **`SkillPool` draws outside React.** `lib/honeycomb.ts` holds the motion and the component writes styles straight to the
   dots each frame. Rendering 50 dots 60 times a second through React state would be slow.
 - **Two packages are held back.** `typescript` stays on 6 until `typescript-eslint` supports 7 (its peer

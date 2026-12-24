@@ -13,7 +13,10 @@ const HTML = [
   cell("day-1-0", "2026-03-02", 1, "1 contribution on March 2nd."),
 ].join("\n");
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("parseContributions", () => {
   it("reads every day in date order", () => {
@@ -42,6 +45,15 @@ describe("getContributions", () => {
     expect(await getContributions("someone")).toBeNull();
     expect(log).toHaveBeenCalledOnce();
   });
+});
+
+it("throws from a daily refresh, so Next keeps the last good page", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("", { status: 429 }))));
+  await expect(getContributions("someone")).rejects.toThrow("429");
+  vi.stubEnv("NEXT_PHASE", "phase-production-build");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(await getContributions("someone")).toBeNull();
 });
 
 describe("ContributionGraph", () => {

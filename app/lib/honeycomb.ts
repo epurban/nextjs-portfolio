@@ -121,7 +121,7 @@ export class Honeycomb {
       if (near.length) this.highlight(near.reduce((a, b) => (distance(a) <= distance(b) ? a : b)).skill!);
       return;
     }
-    const current = this.slots.find((slot) => slot.skill !== null && slot.skill === this.active);
+    const current = this.activeSlot();
     if (cycle) this.activeFor += seconds;
     // Move on when its time is up, or before it shrinks away at the rim.
     if (current && current.edge >= 0.8 && !(cycle && this.activeFor > HIGHLIGHT_SECONDS)) return;
@@ -129,6 +129,10 @@ export class Honeycomb {
       .filter((slot) => slot.skill !== null && slot.skill !== this.active && slot.edge > 0.97 && Math.abs(slot.x) < radius * 0.65)
       .map((slot) => slot.skill!);
     if (candidates.length) this.highlight(candidates.reduce((a, b) => (this.lastActive[a] <= this.lastActive[b] ? a : b)));
+  }
+
+  private activeSlot() {
+    return this.slots.find((slot) => slot.skill !== null && slot.skill === this.active);
   }
 
   private highlight(skill: number) {
@@ -139,7 +143,7 @@ export class Honeycomb {
   }
 
   private placeDots(ease: number) {
-    const current = this.slots.find((slot) => slot.skill !== null && slot.skill === this.active);
+    const current = this.activeSlot();
     for (const dot of this.dots) dot.scale = 0;
     for (const slot of this.slots) {
       if (slot.skill === null) continue;

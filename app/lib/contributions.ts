@@ -30,7 +30,8 @@ export function parseContributions(html: string): ContributionDay[] | null {
 
 /**
  * The last year of GitHub contributions, refreshed daily. This is the public profile's calendar, because
- * GitHub's API needs a token even for public data. Returns null when it can't be read, and the page leaves the graph out.
+ * GitHub's API needs a token even for public data. If it can't be read, a build or the dev server gets null and the
+ * page leaves the graph out. A daily refresh throws instead, so that Next keeps serving the last good page.
  */
 export async function getContributions(username: string) {
   try {
@@ -40,6 +41,7 @@ export async function getContributions(username: string) {
     if (!days) throw new Error("GitHub's calendar markup has changed");
     return days;
   } catch (error) {
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") throw error;
     console.error("Leaving out the contribution graph:", error);
     return null;
   }

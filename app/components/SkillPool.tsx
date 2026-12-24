@@ -1,7 +1,6 @@
 "use client";
 
 import { Honeycomb, MAX_DIAMETER, type Dot, type Point } from "@/lib/honeycomb";
-import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 /** How long a tapped skill stays highlighted before the honeycomb moves on. */
@@ -32,13 +31,13 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
   const [paused, setPaused] = useState(false);
   /** Set while someone browses with the arrow keys. */
   const [held, setHeld] = useState(false);
-  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const field = fieldRef.current;
     if (!field) return;
     const honeycomb = (honeycombRef.current ??= new Honeycomb(skills.length, field.clientWidth));
     const dots = Array.from(field.children) as HTMLElement[];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let previous: number | null = null;
 
@@ -49,10 +48,10 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
       const pointer = pointerRef.current;
       honeycomb.step(seconds, {
         diameter: Math.min(MAX_DIAMETER, field.clientWidth),
-        drift: !paused && !held && !pointer && !reducedMotion,
+        drift: !paused && !held && !pointer && !reducedMotion.matches,
         cycle: !paused && !held,
         pointer,
-        animate: !reducedMotion,
+        animate: !reducedMotion.matches,
       });
       honeycomb.dots.forEach((dot, i) => {
         Object.assign(dots[i].style, dotStyle(dot));
@@ -73,11 +72,11 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [skills.length, paused, held, reducedMotion]);
+  }, [skills.length, paused, held]);
 
   useEffect(() => () => clearTimeout(releaseTimerRef.current), []);
 
-  const point = (event: React.PointerEvent<HTMLDivElement>) => {
+  const point = (event: React.MouseEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     clearTimeout(releaseTimerRef.current);
     pointerRef.current = { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.top - box.height / 2 };
@@ -86,6 +85,13 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
   const release = () => {
     clearTimeout(releaseTimerRef.current);
     pointerRef.current = null;
+  };
+
+  /** Runs for a tap but not for the start of a scroll, which never becomes a click. */
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if ((event.nativeEvent as PointerEvent).pointerType !== "touch") return;
+    point(event);
+    releaseTimerRef.current = setTimeout(release, TAP_HOLD_MS);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -104,19 +110,15 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
           <li key={name}>{name}</li>
         ))}
       </ul>
-      <MotionConfig reducedMotion="user">
-        <motion.p
-          key={active}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.2 }}
-          className="h-8 whitespace-nowrap text-2xl font-semibold tracking-tighter"
-          data-testid="active-skill"
-          aria-hidden
-        >
-          {active === null ? "Skills" : skills[active].name}
-        </motion.p>
-      </MotionConfig>
+      {/* The key replays the entrance for each new name. */}
+      <p
+        key={active}
+        className="h-8 whitespace-nowrap text-2xl font-semibold tracking-tighter animate-in fade-in zoom-in-75 duration-200 motion-reduce:animate-none"
+        data-testid="active-skill"
+        aria-hidden
+      >
+        {active === null ? "Skills" : skills[active].name}
+      </p>
       <div
         ref={fieldRef}
         role="group"
@@ -125,12 +127,7 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
         className="relative aspect-square w-full overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         onPointerMove={(event) => event.pointerType !== "touch" && point(event)}
         onPointerLeave={(event) => event.pointerType !== "touch" && release()}
-        // A tap, not the start of a scroll: browsers cancel the pointer instead of sending a click.
-        onClick={(event) => {
-          if ((event.nativeEvent as PointerEvent).pointerType !== "touch") return;
-          point(event as unknown as React.PointerEvent<HTMLDivElement>);
-          releaseTimerRef.current = setTimeout(release, TAP_HOLD_MS);
-        }}
+        onClick={handleClick}
         onKeyDown={handleKeyDown}
         onBlur={() => setHeld(false)}
       >

@@ -135,7 +135,7 @@ export default async function Page() {
           </h1>
           <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <a href="#how-i-work" className={cn(buttonVariants({ size: "lg" }))}>
+            <a href="#how-i-work" className={buttonVariants({ size: "lg" })}>
               See how I work
             </a>
             <Link

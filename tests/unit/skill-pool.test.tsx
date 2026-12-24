@@ -24,6 +24,7 @@ const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 describe("SkillPool", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
     vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
   });
