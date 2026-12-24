@@ -2,7 +2,7 @@
 
 import type { ContributionDay } from "@/lib/contributions";
 import { cn } from "@/lib/utils";
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 
 const LEVELS = [
   "bg-neutral-100 dark:bg-neutral-900",
@@ -43,9 +43,23 @@ export const ContributionGraph = ({ days }: { days: ContributionDay[] }) => {
   const [selected, setSelected] = useState<ContributionDay | null>(null);
   const total = `${plural(days.reduce((sum, day) => sum + day.count, 0))} in the last year`;
 
-  const select = (event: React.MouseEvent) => {
-    const date = (event.target as HTMLElement).dataset.date;
-    if (date) setSelected(days.find((day) => day.date === date) ?? null);
+  const touchRef = useRef(false);
+
+  const dayAt = (event: React.MouseEvent) => {
+    const { date } = (event.target as HTMLElement).dataset;
+    return days.find((day) => day.date === date) ?? null;
+  };
+
+  const handlePointerOver = (event: React.PointerEvent) => {
+    const day = dayAt(event);
+    if (event.pointerType !== "touch" && day) setSelected(day);
+  };
+
+  /** A tap picks a day, so that scrolling past doesn't. Tapping it again, or a gap, brings back the total. */
+  const handleClick = (event: React.MouseEvent) => {
+    if (!touchRef.current) return;
+    const day = dayAt(event);
+    setSelected(day === selected ? null : day);
   };
 
   return (
@@ -54,10 +68,10 @@ export const ContributionGraph = ({ days }: { days: ContributionDay[] }) => {
         role="img"
         aria-label={`GitHub contribution graph: ${total}`}
         className="flex gap-[3px] pt-6"
-        // Touch picks a day with a tap instead, so that scrolling past doesn't.
-        onPointerOver={(event) => event.pointerType !== "touch" && select(event)}
+        onPointerDown={(event) => (touchRef.current = event.pointerType === "touch")}
+        onPointerOver={handlePointerOver}
         onPointerLeave={(event) => event.pointerType !== "touch" && setSelected(null)}
-        onClick={select}
+        onClick={handleClick}
       >
         <Weeks days={days} />
       </div>

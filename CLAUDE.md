@@ -39,8 +39,10 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
   while a daily refresh fails and keeps the last good page. The E2E test for the graph needs the internet.
 - **`SkillPool` draws outside React.** `lib/honeycomb.ts` holds the motion and the component writes styles straight to the
   dots each frame. Rendering 50 dots 60 times a second through React state would be slow.
+- **Link to a section of the same page with `ScrollLink`**, not a plain `<a href="#…">`. `next-view-transitions` freezes on a
+  repeated hash link and breaks Back after one.
 - **Two packages are held back.** `typescript` stays on 6 until `typescript-eslint` supports 7 (its peer
   range is `<6.1.0`). `@types/node` stays on the major in `.nvmrc`, which is also what Vercel runs.
-- **`pnpm lint` already fails**, with 17 errors in `app/`, mostly React Compiler rules. A change should add none.
+- **`pnpm lint` already fails**, with 15 errors in `app/`, mostly React Compiler rules. A change should add none.
 - **`typecheck` and `build` can't run at once.** The build rewrites `.next/types`, which `tsc` reads.
 - **A push may not deploy.** Past deployments look like they came from the Vercel CLI, and PRs get no preview.

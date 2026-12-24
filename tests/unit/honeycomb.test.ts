@@ -69,14 +69,37 @@ describe("Honeycomb", () => {
     honeycomb.dots.forEach((dot, i) => expect(dot.x).toBeCloseTo(before[i].x, 1));
   });
 
-  it("steps through the visible skills in both directions and wraps", () => {
+  it.each([400, 320])("shows every skill at %ipx without drifting, by itself or by stepping", (diameter) => {
+    const still = { diameter, drift: false };
+    const expectShown = (honeycomb: Honeycomb) => {
+      expect(honeycomb.dots[honeycomb.active!].scale).toBeGreaterThan(1.3);
+      expect(new Set(honeycomb.dots.filter(({ scale }) => scale > 0).map(({ x, y }) => `${x} ${y}`)).size).toBe(
+        honeycomb.dots.filter(({ scale }) => scale > 0).length,
+      );
+    };
+    const cycling = new Honeycomb(50, diameter);
+    const seen = run(cycling, 130, { ...still, animate: false }, () => expectShown(cycling));
+    expect(new Set(seen).size).toBe(50);
+
+    const stepping = new Honeycomb(50, diameter);
+    for (let i = 1; i <= 50; i++) {
+      stepping.move(1);
+      expect(stepping.active).toBe(i % 50);
+      run(stepping, 1, { ...still, cycle: false });
+      expectShown(stepping);
+    }
+    // Everything still fits when it starts drifting again.
+    expect(new Set(run(stepping, 240, { diameter })).size).toBe(50);
+  });
+
+  it("steps through the skills in both directions and wraps", () => {
     const honeycomb = new Honeycomb(50);
     honeycomb.move(1);
     expect(honeycomb.active).toBe(1);
     honeycomb.move(-1);
     expect(honeycomb.active).toBe(0);
     honeycomb.move(-1);
-    expect(honeycomb.active).toBeGreaterThan(10);
+    expect(honeycomb.active).toBe(49);
     honeycomb.move(1);
     expect(honeycomb.active).toBe(0);
   });

@@ -1,5 +1,6 @@
 import { ContributionGraph } from "@/components/ContributionGraph";
 import { Github, Linkedin } from "@/components/BrandIcons";
+import { ScrollLink } from "@/components/ScrollLink";
 import { SkillPool } from "@/components/SkillPool";
 import { buttonVariants } from "@/components/ui/button";
 import { getContributions } from "@/lib/contributions";
@@ -135,9 +136,9 @@ export default async function Page() {
           </h1>
           <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <a href="#how-i-work" className={buttonVariants({ size: "lg" })}>
+            <ScrollLink to="how-i-work" className={buttonVariants({ size: "lg" })}>
               See how I work
-            </a>
+            </ScrollLink>
             <Link
               href="https://github.com/epurban"
               target="_blank"
@@ -168,7 +169,7 @@ export default async function Page() {
         </div>
         <SkillPool skills={SKILLS} />
       </section>
-      <section id="how-i-work" className="scroll-mt-[50px] -mx-2 md:mx-0 border-t border-border px-5 md:px-[10%] py-16 md:py-20">
+      <section id="how-i-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-[10%] py-16 md:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter">{HOW_I_WORK.heading}</h2>
           <p className="mb-10 max-w-[62ch]">{HOW_I_WORK.intro}</p>

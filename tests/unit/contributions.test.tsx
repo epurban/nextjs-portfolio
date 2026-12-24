@@ -76,4 +76,19 @@ describe("ContributionGraph", () => {
     fireEvent.pointerLeave(screen.getByRole("img"));
     expect(screen.getByText("1,473 contributions in the last year")).toBeInTheDocument();
   });
+
+  it("picks a tapped day, and brings the total back when it is tapped again", () => {
+    const { container } = render(<ContributionGraph days={days} />);
+    const day = container.querySelector('[data-date="2026-03-31"]')!;
+    const tap = () => {
+      fireEvent.pointerDown(day, { pointerType: "touch" });
+      fireEvent.pointerOver(day, { pointerType: "touch" });
+      fireEvent.pointerLeave(screen.getByRole("img"), { pointerType: "touch" });
+      fireEvent.click(day);
+    };
+    tap();
+    expect(screen.getByText("1 contribution on March 31, 2026")).toBeInTheDocument();
+    tap();
+    expect(screen.getByText("1,473 contributions in the last year")).toBeInTheDocument();
+  });
 });

@@ -7,6 +7,8 @@ export interface ContributionDay {
 }
 
 const ONE_DAY = 60 * 60 * 24;
+/** Well under the 60 seconds Next allows a page to build in, so a stalled request can't fail the build. */
+const TIMEOUT_MS = 10_000;
 
 /** Reads the calendar GitHub draws on a profile. Returns null if it no longer looks the way this expects. */
 export function parseContributions(html: string): ContributionDay[] | null {
@@ -35,7 +37,10 @@ export function parseContributions(html: string): ContributionDay[] | null {
  */
 export async function getContributions(username: string) {
   try {
-    const response = await fetch(`https://github.com/users/${username}/contributions`, { next: { revalidate: ONE_DAY } });
+    const response = await fetch(`https://github.com/users/${username}/contributions`, {
+      next: { revalidate: ONE_DAY },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     const days = parseContributions(await response.text());
     if (!days) throw new Error("GitHub's calendar markup has changed");

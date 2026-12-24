@@ -65,6 +65,23 @@ describe("SkillPool", () => {
     expect(label()).not.toBe(name);
   });
 
+  it("holds a tapped skill for ten seconds, even if the browser's click doesn't say it was a touch", () => {
+    render(<SkillPool skills={skills} />);
+    advance(50);
+    const dot = document.querySelector<HTMLElement>("[data-skill]:not([data-active])")!;
+    const [, x, y] = dot.style.transform.match(/translate\((.+)px, (.+)px\)/)!;
+    // jsdom puts every box at 0,0 with no size, so its centre is the origin.
+    const at = { clientX: Number(x), clientY: Number(y) };
+    fireEvent.pointerDown(field(), { pointerType: "touch" });
+    fireEvent(field(), new MouseEvent("click", { bubbles: true, ...at }));
+    advance(50);
+    expect(label()).toBe(dot.dataset.skill);
+    advance(9000);
+    expect(label()).toBe(dot.dataset.skill);
+    advance(5000);
+    expect(label()).not.toBe(dot.dataset.skill);
+  });
+
   it("arrow keys browse the skills and hold until focus leaves", () => {
     render(<SkillPool skills={skills} />);
     const first = label();

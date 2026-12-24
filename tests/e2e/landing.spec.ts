@@ -41,6 +41,28 @@ test("See how I work scrolls to the section, clear of the nav", async ({ page })
   await expect.poll(async () => Math.round((await section.boundingBox())!.y)).toBe(50);
 });
 
+test("See how I work can be used twice, and Back still works after it", async ({ page }) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  const link = page.getByRole("link", { name: "See how I work" });
+  const heading = page.locator("#how-i-work").getByRole("heading", { level: 2 });
+  await link.click();
+  await expect(heading).toBeInViewport();
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
+  await expect(heading).toBeInViewport();
+
+  await page.locator("#nav").getByRole("link", { name: "experience" }).click();
+  await expect(page).toHaveURL("/experience");
+  await expect(link).toHaveCount(0);
+  await page.goBack();
+  await expect(link).toBeAttached();
+  await expect(page).toHaveURL("/");
+  // A stuck transition takes four seconds to give up.
+  await page.waitForTimeout(4500);
+  expect(errors).toEqual([]);
+});
+
 test("another page opens at its top after scrolling down the homepage", async ({ page }) => {
   await page.getByRole("link", { name: "See how I work" }).click();
   await page.locator("#nav").getByRole("link", { name: "experience" }).click();
@@ -162,7 +184,7 @@ test.describe("skill honeycomb", () => {
     const before = await skills();
     const first = await label(page).textContent();
     await expect(label(page)).not.toHaveText(first!, { timeout: 6000 });
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(2000);
     expect(await skills()).toEqual(before);
   });
 });

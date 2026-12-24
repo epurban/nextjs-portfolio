@@ -25,6 +25,8 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
   const fieldRef = useRef<HTMLDivElement>(null);
   const honeycombRef = useRef<Honeycomb | null>(null);
   const pointerRef = useRef<Point | null>(null);
+  /** From the last pointerdown, because older Safari versions don't say on the click itself. */
+  const touchRef = useRef(false);
   const releaseTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [initial] = useState(() => new Honeycomb(skills.length));
   const [active, setActive] = useState(initial.active);
@@ -57,6 +59,7 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
         Object.assign(dots[i].style, dotStyle(dot));
         dots[i].toggleAttribute("data-active", i === honeycomb.active);
       });
+      field.setAttribute("data-measured", "");
       setActive(honeycomb.active);
       frame = requestAnimationFrame(draw);
     };
@@ -89,7 +92,7 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
 
   /** Runs for a tap but not for the start of a scroll, which never becomes a click. */
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if ((event.nativeEvent as PointerEvent).pointerType !== "touch") return;
+    if (!touchRef.current) return;
     point(event);
     releaseTimerRef.current = setTimeout(release, TAP_HOLD_MS);
   };
@@ -119,12 +122,14 @@ export const SkillPool = ({ skills }: SkillPoolProps) => {
       >
         {active === null ? "Skills" : skills[active].name}
       </p>
+      {/* The server lays it out 400px wide. Narrower phones hide that until the first frame has the real width. */}
       <div
         ref={fieldRef}
         role="group"
         aria-label="Skill honeycomb. Use the arrow keys to browse."
         tabIndex={0}
-        className="relative aspect-square w-full overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="relative aspect-square w-full overflow-hidden rounded-full outline-none transition-opacity duration-300 max-sm:not-data-measured:opacity-0 focus-visible:ring-2 focus-visible:ring-blue-500"
+        onPointerDown={(event) => (touchRef.current = event.pointerType === "touch")}
         onPointerMove={(event) => event.pointerType !== "touch" && point(event)}
         onPointerLeave={(event) => event.pointerType !== "touch" && release()}
         onClick={handleClick}
