@@ -190,6 +190,8 @@ test.describe("fullscreen", () => {
     await page.keyboard.press("Enter");
     await expect(shownImage(modal(page))).toHaveAttribute("alt", "Nin Online Screenshot");
     await expect(modal(page)).toBeFocused();
+    // Escape has to work wherever focus is.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await page.keyboard.press("Escape");
     await expect(modal(page)).toHaveCount(0);
     await expect(opener(page, "Nin Online")).toBeFocused();

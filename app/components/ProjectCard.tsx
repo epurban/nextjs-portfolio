@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
 import { Img } from "./types";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { CarouselControls } from "./CarouselControls";
@@ -54,6 +54,16 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
     setIsFullscreen(false);
     openerRef.current?.focus({ preventScroll: true });
   };
+
+  // On the document, because focus drops to <body> when a focused arrow unmounts.
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeFullscreen();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen]);
 
   return (
     <>
@@ -177,9 +187,6 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                 aria-label={`${title} images`}
                 ref={focusOnMount}
                 tabIndex={-1}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") closeFullscreen();
-                }}
                 onPointerDown={() => {
                   wasDragged.current = false;
                 }}
