@@ -22,12 +22,14 @@ vi.mock("@/hooks/useViewportMode", async (importOriginal) => ({
   useViewportMode: vi.fn(),
 }));
 
-const setup = (viewport: ViewportMode, windowWidth: number) => {
+const setup = async (viewport: ViewportMode, windowWidth: number) => {
   vi.mocked(useViewportMode).mockReturnValue(viewport);
   vi.stubGlobal("innerWidth", windowWidth);
   render(<Resume />);
+  // The PDF is a dynamic import.
+  const page = await screen.findByTestId("page");
   act(() => finishLoading());
-  return { page: screen.getByTestId("page"), section: screen.getByTestId("page").closest("section")! };
+  return { page, section: page.closest("section")! };
 };
 
 describe("Resume", () => {
@@ -42,8 +44,8 @@ describe("Resume", () => {
 
   const expected = [{ href: "/ed-urban-resume.pdf", download: "ed-urban-resume.pdf" }];
 
-  it("renders the resume PDF", () => {
-    setup(ViewportMode.Desktop, 1440);
+  it("renders the resume PDF", async () => {
+    await setup(ViewportMode.Desktop, 1440);
     expect(screen.getByTestId("document")).toHaveAttribute("data-file", "/ed-urban-resume.pdf");
   });
 
@@ -53,12 +55,12 @@ describe("Resume", () => {
     [ViewportMode.Tablet, 800, 600],
     [ViewportMode.Mobile, 500, 400],
     [ViewportMode.Mobile, 360, 328],
-  ])("on %s at %ipx wide, renders the page %ipx wide", (viewport, windowWidth, pageWidth) => {
-    expect(setup(viewport, windowWidth).page).toHaveAttribute("data-width", String(pageWidth));
+  ])("on %s at %ipx wide, renders the page %ipx wide", async (viewport, windowWidth, pageWidth) => {
+    expect((await setup(viewport, windowWidth)).page).toHaveAttribute("data-width", String(pageWidth));
   });
 
-  it("on desktop, downloads on click and shows the save cursor on hover", () => {
-    const { section } = setup(ViewportMode.Desktop, 1440);
+  it("on desktop, downloads on click and shows the save cursor on hover", async () => {
+    const { section } = await setup(ViewportMode.Desktop, 1440);
     expect(screen.queryByText("💾")).not.toBeInTheDocument();
     fireEvent.mouseEnter(section);
     expect(screen.getByText("💾")).toBeInTheDocument();
@@ -70,25 +72,26 @@ describe("Resume", () => {
     expect(screen.queryByText("💾 Download")).not.toBeInTheDocument();
   });
 
-  it("downloads with Enter, and with no other key", () => {
-    const { section } = setup(ViewportMode.Desktop, 1440);
+  it("downloads with Enter, and with no other key", async () => {
+    const { section } = await setup(ViewportMode.Desktop, 1440);
     fireEvent.keyDown(section, { key: "a" });
     expect(downloads).toEqual([]);
     fireEvent.keyDown(section, { key: "Enter" });
     expect(downloads).toEqual(expected);
   });
 
-  it("on mobile, downloads from the button and not from the page", () => {
-    const { section } = setup(ViewportMode.Mobile, 400);
+  it("on mobile, downloads from the button and not from the page", async () => {
+    const { section } = await setup(ViewportMode.Mobile, 400);
     fireEvent.click(section);
     expect(downloads).toEqual([]);
     fireEvent.click(screen.getByText("💾 Download"));
     expect(downloads).toEqual(expected);
   });
 
-  it("on mobile, holds back the button until the PDF has loaded", () => {
+  it("on mobile, holds back the button until the PDF has loaded", async () => {
     vi.mocked(useViewportMode).mockReturnValue(ViewportMode.Mobile);
     render(<Resume />);
+    await screen.findByTestId("page");
     expect(screen.queryByText("💾 Download")).not.toBeInTheDocument();
     act(() => finishLoading());
     expect(screen.getByText("💾 Download")).toBeInTheDocument();
