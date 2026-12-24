@@ -30,5 +30,8 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
 - **The resume needs the internet.** `Resume.tsx` loads the pdf.js worker from unpkg at the version
   `react-pdf` depends on. The E2E fixture serves that file locally, so after a `react-pdf` upgrade also
   check that the unpkg URL exists.
+- **`ResumePdf` must stay behind `ssr: false`.** Importing `react-pdf` on the server throws, and fails the build.
+- **Two packages are held back.** `typescript` stays on 6 until `typescript-eslint` supports 7 (its peer
+  range is `<6.1.0`). `@types/node` stays on the major in `.nvmrc`, which is also what Vercel runs.
 - **`typecheck` and `build` can't run at once.** The build rewrites `.next/types`, which `tsc` reads.
 - **A push may not deploy.** Deployments so far were made with the Vercel CLI, not by a push to `main`.
