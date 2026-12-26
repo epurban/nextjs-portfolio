@@ -11,11 +11,11 @@ const STEPS = [
     title: "It talks to the app around it",
     text: "A tap sends a message over a native bridge package. The app answers with a deeplink that opens the full Pick6 experience.",
   },
-  { id: "testing", title: "I led testing across teams", text: "I led functional testing and bug tracking across the teams involved." },
+  { id: "testing", title: "I led testing across iOS, Android and web", text: "I led functional testing and bug tracking across the native iOS, native Android and web teams." },
   {
     id: "scaling",
     title: "We made room before launch",
-    text: "Sportsbook was about to send Pick6 new traffic. I load tested our infrastructure, then raised its scaling profiles to match what we expected.",
+    text: "Putting the widget in the Sportsbook app would lead to more traffic for Pick6. I load tested our infrastructure, then raised its scaling profiles to match what we expected.",
   },
 ] as const;
 
@@ -88,7 +88,7 @@ export const WidgetStory = ({ recording }: WidgetStoryProps) => {
       <div className="lg:self-end">
         <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter text-balance">Pick6, inside the Sportsbook app</h2>
         <p className="max-w-[60ch]">
-          At DraftKings I built the widget that brings Pick6 players into the Sportsbook app. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
+          At DraftKings I architected the widget that brings Pick6 players into the Sportsbook app, and led its development across teams. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
         </p>
       </div>
       <div ref={stageRef} className="flex scroll-mt-[66px] flex-col items-center gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex-row">
