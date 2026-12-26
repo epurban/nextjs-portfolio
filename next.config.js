@@ -2,6 +2,10 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: {
+    // The DraftKings app's icon, from the App Store.
+    remotePatterns: [{ protocol: "https", hostname: "*.mzstatic.com", pathname: "/image/thumb/**" }],
+  },
   turbopack: {
     // Without this, a git worktree nested in the main checkout resolves to the main checkout's lockfile.
     root: __dirname,

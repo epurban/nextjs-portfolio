@@ -48,26 +48,40 @@ afterEach(() => {
 });
 
 describe("WidgetStory with the drawing", () => {
-  it("sends the message first, then opens Pick6", () => {
+  it("sends the message first, then opens the Pick’Em tab", () => {
     render(<WidgetStory />);
     fireEvent.click(button("More than 71.5 Receiving Yards for T. Brandt"));
     expect(screen.getByText("The page sends a message over the bridge")).not.toHaveClass("text-muted-foreground");
-    expect(screen.getByText("Pick6 takes over")).toHaveClass("text-muted-foreground");
+    expect(screen.getByText("Pick6 opens in the Pick’Em tab")).toHaveClass("text-muted-foreground");
     advance(1000);
-    expect(screen.getByText("Pick6 takes over")).not.toHaveClass("text-muted-foreground");
-    expect(screen.getByRole("status")).toHaveTextContent("Pick6 opened with T. Brandt");
+    expect(screen.getByText("Pick6 opens in the Pick’Em tab")).not.toHaveClass("text-muted-foreground");
+    expect(screen.getByRole("status")).toHaveTextContent("Pick6 opened in the Pick’Em tab with T. Brandt");
   });
 
-  it("keeps the keyboard's place when the screen changes and comes back", () => {
+  it("moves the keyboard's place to the tab that a pick opens", () => {
     render(<WidgetStory />);
     const more = button("More than 71.5 Receiving Yards for T. Brandt");
     more.focus();
     fireEvent.click(more);
     advance(1000);
-    expect(button("Back to Sportsbook")).toHaveFocus();
-    button("Back to Sportsbook").blur();
-    fireEvent.click(button("Back to Sportsbook"));
-    expect(more).toHaveFocus();
+    expect(button("Pick’Em")).toHaveFocus();
+    expect(button("Pick’Em")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("claims no message was sent when the Pick’Em tab itself is tapped", () => {
+    render(<WidgetStory />);
+    fireEvent.click(button("Pick’Em"));
+    expect(button("Pick’Em")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("The page sends a message over the bridge")).toHaveClass("text-muted-foreground");
+    expect(screen.getByText("The app opens the deeplink")).toHaveClass("text-muted-foreground");
+  });
+
+  it("returns to the Sports tab to show a state", () => {
+    render(<WidgetStory />);
+    fireEvent.click(button(/I led testing/));
+    fireEvent.click(button("Pick’Em"));
+    fireEvent.click(button("Loading"));
+    expect(button("Sports")).toHaveAttribute("aria-pressed", "true");
   });
 
   it("drops a pending change when another step is chosen", () => {

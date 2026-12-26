@@ -36,6 +36,8 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
 - **`ResumePdf` must stay behind `ssr: false`.** Importing `react-pdf` on the server throws, and fails the build.
 - **The homepage phone plays `public/merch-widget.mp4` if that file exists at build time.** Without it, the phone shows a drawing.
   The real widget can't be framed: DraftKings sends `X-Frame-Options: SAMEORIGIN`.
+- **The App Store numbers on the homepage are read from Apple** in `lib/app-store.ts`, at build and then daily. If Apple can't be
+  reached, the page shows the link without them. Apple has no embed for them.
 - **`SkillPool` draws outside React.** `lib/honeycomb.ts` holds the motion and the component writes styles straight to the
   dots each frame. Rendering 46 dots 60 times a second through React state would be slow.
 - **The page scrolls inside a `div` in `layout.tsx`, which has to stay `relative`.** Otherwise absolute elements, `sr-only` ones

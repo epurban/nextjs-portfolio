@@ -5,17 +5,17 @@ import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
 const STEPS = [
-  { id: "webview", title: "It’s a web page inside a native app", text: "The widget is a Pick6 page, shown in a webview in the DraftKings Sportsbook app." },
+  { id: "webview", title: "It’s a web page inside a native app", text: "The widget is a Pick6 page, shown in a webview in the DraftKings Sports app." },
   {
     id: "bridge",
     title: "It talks to the app around it",
-    text: "A tap sends a message over a native bridge package. The app answers with a deeplink that opens the full Pick6 experience.",
+    text: "A tap sends a message over a native bridge package. The app answers with a deeplink that opens Pick6 in its Pick’Em tab.",
   },
   { id: "testing", title: "I led testing across iOS, Android and web", text: "I led functional testing and bug tracking across the native iOS, native Android and web teams." },
   {
     id: "scaling",
     title: "We made room before launch",
-    text: "Putting the widget in the Sportsbook app would lead to more traffic for Pick6. I load tested our infrastructure, then raised its scaling profiles to match what we expected.",
+    text: "Putting the widget in the DraftKings Sports app would lead to more traffic for Pick6. I load tested our infrastructure, then raised its scaling profiles to match what we expected.",
   },
 ] as const;
 
@@ -26,9 +26,11 @@ const CAPACITY = { before: 4, after: 12 };
 interface WidgetStoryProps {
   /** A screen recording to play in the phone. Without one, the phone shows a drawing that can be tapped. */
   recording?: string;
+  /** A link to the app the widget is in. */
+  appLink?: React.ReactNode;
 }
 
-export const WidgetStory = ({ recording }: WidgetStoryProps) => {
+export const WidgetStory = ({ recording, appLink }: WidgetStoryProps) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [step, setStep] = useState<StepId>("webview");
@@ -57,6 +59,20 @@ export const WidgetStory = ({ recording }: WidgetStoryProps) => {
     setPick(null);
   };
 
+  /** The tab was tapped, not the widget, so no message is sent. */
+  const openTab = () => {
+    clearTimeout(timerRef.current);
+    if (step !== "testing") setStep("bridge");
+    setOpened(true);
+  };
+
+  /** Shows one of the widget's states, for the testing step. */
+  const showState = (nextPick: Pick | null, nextLoading: boolean) => {
+    setOpened(false);
+    setPick(nextPick);
+    setLoading(nextLoading);
+  };
+
   const goTo = (next: StepId) => {
     goBack();
     setStep(next);
@@ -72,24 +88,25 @@ export const WidgetStory = ({ recording }: WidgetStoryProps) => {
   // The states to test can only be shown by the drawing.
   const filmed = recording && step !== "testing";
   const messages = [
-    { text: "Someone taps the widget", done: true },
+    { text: "Someone taps the widget", done: filmed || pick !== null },
     { text: "The page sends a message over the bridge", done: filmed || pick !== null },
-    { text: "The app opens the deeplink", done: filmed || opened },
-    { text: "Pick6 takes over", done: filmed || opened },
+    { text: "The app opens the deeplink", done: filmed || (opened && pick !== null) },
+    { text: "Pick6 opens in the Pick’Em tab", done: filmed || (opened && pick !== null) },
   ];
   const states = [
-    { name: "Loading", on: loading, show: () => (setPick(null), setLoading(true)) },
-    { name: "Ready", on: !loading && !pick, show: () => (setPick(null), setLoading(false)) },
-    { name: "Picked", on: !loading && pick !== null, show: () => (setPick(SAMPLE_PICK), setLoading(false)) },
+    { name: "Loading", on: loading, show: () => showState(null, true) },
+    { name: "Ready", on: !loading && !pick, show: () => showState(null, false) },
+    { name: "Picked", on: !loading && pick !== null, show: () => showState(SAMPLE_PICK, false) },
   ];
 
   return (
     <div className="grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center">
       <div className="lg:self-end">
-        <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter text-balance">Pick6, inside the Sportsbook app</h2>
+        <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter text-balance">Pick6, inside the DraftKings Sports app</h2>
         <p className="max-w-[60ch]">
-          At DraftKings I architected the widget that brings Pick6 players into the Sportsbook app, and led its development across teams. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
+          I architected the widget that brings Pick6 players into the DraftKings Sports app, and led its development across teams. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
         </p>
+        {appLink}
       </div>
       <div ref={stageRef} className="flex scroll-mt-[66px] flex-col items-center gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex-row">
         <div data-testid="step-detail" className="flex min-h-[230px] w-[300px] max-w-full flex-col justify-end lg:order-last lg:w-[210px] lg:justify-start">
@@ -154,13 +171,14 @@ export const WidgetStory = ({ recording }: WidgetStoryProps) => {
               loading={loading}
               pick={pick}
               opened={opened}
-              onPick={step === "testing" ? (next) => (setLoading(false), setPick(next)) : showPick}
+              onPick={step === "testing" ? (next) => showState(next, false) : showPick}
+              onOpen={openTab}
               onBack={goBack}
             />
           )}
         </PhoneFrame>
         <p role="status" className="sr-only">
-          {step === "bridge" && opened && pick && `Pick6 opened with ${pick.player.name}`}
+          {step === "bridge" && opened && pick && `Pick6 opened in the Pick’Em tab with ${pick.player.name}`}
         </p>
       </div>
       <div>

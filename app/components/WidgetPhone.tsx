@@ -19,7 +19,7 @@ export const SAMPLE_PICK: Pick = { player: PLAYERS[0], side: "More" };
 
 const Bar = ({ className }: { className: string }) => <div className={cn("rounded-md bg-neutral-800", className)} />;
 
-const SportsbookRow = () => (
+const GameRow = () => (
   <div className="flex items-center gap-2.5 py-2.5">
     <div className="flex flex-1 flex-col gap-1.5">
       <Bar className="h-2.5 w-[70%]" />
@@ -88,92 +88,104 @@ interface WidgetScreenProps {
   outlined: boolean;
   loading: boolean;
   pick: Pick | null;
-  /** Whether Pick6 covers the Sportsbook. */
+  /** Whether the Pick’Em tab is open, instead of Sports. */
   opened: boolean;
   onPick: (pick: Pick) => void;
+  onOpen: () => void;
   onBack: () => void;
 }
 
-/** A simplified drawing of the widget in the Sportsbook, and of the Pick6 screen it opens. */
-export const WidgetScreen = ({ outlined, loading, pick, opened, onPick, onBack }: WidgetScreenProps) => {
-  const backRef = useRef<HTMLButtonElement>(null);
-  /** What was pressed in the phone, so that the keyboard's place survives the change of screen. */
-  const pressedRef = useRef<Element | null>(null);
+const TAB = "flex min-h-11 items-center border-b-2 text-[13px] font-semibold";
+const PANEL = "absolute inset-0 transition-[translate,visibility] duration-500 motion-reduce:transition-none";
 
+/** A simplified drawing of the DraftKings Sports app: the widget in its Sports tab, and Pick6 in its Pick’Em tab. */
+export const WidgetScreen = ({ outlined, loading, pick, opened, onPick, onOpen, onBack }: WidgetScreenProps) => {
+  const pickEmRef = useRef<HTMLButtonElement>(null);
+  const pickedInPhoneRef = useRef(false);
+
+  // What was pressed is now in the hidden tab, so the keyboard's place moves to the open one.
   useEffect(() => {
-    if (!pressedRef.current) return;
-    if (opened) backRef.current?.focus({ preventScroll: true });
-    else if (document.activeElement === document.body) (pressedRef.current as HTMLElement).focus({ preventScroll: true });
+    if (opened && pickedInPhoneRef.current) pickEmRef.current?.focus({ preventScroll: true });
+    pickedInPhoneRef.current = false;
   }, [opened]);
 
   const handlePick = (next: Pick) => {
-    pressedRef.current = document.activeElement;
+    pickedInPhoneRef.current = true;
     onPick(next);
   };
 
+  const tab = (active: boolean) =>
+    cn(
+      TAB,
+      "cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none",
+      active ? "border-white" : "border-transparent text-neutral-400 hover:text-white",
+    );
   const surroundings = cn("px-1.5 transition-opacity duration-300 motion-reduce:transition-none", outlined && "opacity-35");
 
   return (
-    <>
-      <div inert={opened} className="px-2.5 pt-12">
-        <p className="px-1.5 pb-2 text-lg font-bold tracking-tight">Sportsbook</p>
-        <div className={surroundings}>
-          <SportsbookRow />
-          <SportsbookRow />
-        </div>
-        <div className={cn("my-2 rounded-[14px] bg-neutral-950 transition-shadow motion-reduce:transition-none", outlined && "ring-3 ring-blue-500")}>
-          <div className="flex items-center justify-between px-3.5 py-1 text-sm font-semibold whitespace-nowrap">
-            <p>Build Your Picks Lineup</p>
-            <button
-              type="button"
-              onClick={() => handlePick(SAMPLE_PICK)}
-              className="min-h-11 cursor-pointer rounded-md text-blue-400 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              Pick Now
-            </button>
-          </div>
-          <div className="flex gap-2 overflow-x-auto px-3.5 pb-3.5 [scrollbar-width:none]">
-            {loading
-              ? PLAYERS.map(({ name }) => <LoadingCard key={name} />)
-              : PLAYERS.map((player) => (
-                  <PlayerCard key={player.name} player={player} picked={pick?.player === player ? pick.side : null} onPick={(side) => handlePick({ player, side })} />
-                ))}
-          </div>
-        </div>
-        <div className={surroundings}>
-          <SportsbookRow />
-          <SportsbookRow />
-          <SportsbookRow />
-        </div>
-      </div>
-      <div
-        inert={!opened}
-        className={cn(
-          "absolute inset-0 flex flex-col gap-2.5 bg-neutral-900 px-4 pt-12 pb-6 text-sm transition-[translate,visibility] duration-500 motion-reduce:transition-none",
-          !opened && "invisible translate-y-full",
-        )}
-      >
-        <p className="pb-1.5 text-lg font-bold tracking-tight">Pick6</p>
-        {pick && (
-          <div className="rounded-xl border-2 border-blue-500 p-3.5">
-            <p className="font-semibold">{pick.player.name}</p>
-            <p className="text-neutral-300">
-              {pick.side} than {pick.player.line} {pick.player.stat}
-            </p>
-          </div>
-        )}
-        <p className="rounded-xl border border-dashed border-neutral-600 px-3.5 py-5 text-neutral-400">Add another player</p>
-        <p className="rounded-xl border border-dashed border-neutral-600 px-3.5 py-5 text-neutral-400">Add another player</p>
-        <button
-          ref={backRef}
-          type="button"
-          onClick={onBack}
-          className="mt-auto min-h-12 cursor-pointer rounded-lg bg-white font-semibold text-black outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-        >
-          Back to Sportsbook
+    <div className="flex h-full flex-col pt-10">
+      <div role="group" aria-label="App tabs" className="flex justify-between border-b border-neutral-800 px-4">
+        <button type="button" aria-pressed={!opened} onClick={onBack} className={tab(!opened)}>
+          Sports
+        </button>
+        {["Predictions", "Casino"].map((name) => (
+          <span key={name} aria-hidden className={cn(TAB, "border-transparent text-neutral-400")}>
+            {name}
+          </span>
+        ))}
+        <button ref={pickEmRef} type="button" aria-pressed={opened} onClick={onOpen} className={tab(opened)}>
+          Pick’Em
         </button>
       </div>
-    </>
+      <div className="relative flex-1 overflow-hidden">
+        <div inert={opened} className={cn(PANEL, "px-2.5 pt-2", opened && "invisible -translate-x-full")}>
+          <div className={surroundings}>
+            <GameRow />
+            <GameRow />
+          </div>
+          <div className={cn("my-2 rounded-[14px] bg-neutral-950 transition-shadow motion-reduce:transition-none", outlined && "ring-3 ring-blue-500")}>
+            <div className="flex items-center justify-between px-3.5 py-1 text-sm font-semibold whitespace-nowrap">
+              <p>Build Your Picks Lineup</p>
+              <button
+                type="button"
+                onClick={() => handlePick(SAMPLE_PICK)}
+                className="min-h-11 cursor-pointer rounded-md text-blue-400 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                Pick Now
+              </button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto px-3.5 pb-3.5 [scrollbar-width:none]">
+              {loading
+                ? PLAYERS.map(({ name }) => <LoadingCard key={name} />)
+                : PLAYERS.map((player) => (
+                    <PlayerCard key={player.name} player={player} picked={pick?.player === player ? pick.side : null} onPick={(side) => handlePick({ player, side })} />
+                  ))}
+            </div>
+          </div>
+          <div className={surroundings}>
+            <GameRow />
+            <GameRow />
+            <GameRow />
+          </div>
+        </div>
+        <div inert={!opened} className={cn(PANEL, "flex flex-col gap-2.5 px-4 pt-4 text-sm", !opened && "invisible translate-x-full")}>
+          <p className="pb-1.5 text-lg font-bold tracking-tight">Pick6</p>
+          {pick && (
+            <div className="rounded-xl border-2 border-blue-500 p-3.5">
+              <p className="font-semibold">{pick.player.name}</p>
+              <p className="text-neutral-300">
+                {pick.side} than {pick.player.line} {pick.player.stat}
+              </p>
+            </div>
+          )}
+          {Array.from({ length: pick ? 2 : 3 }, (_, i) => (
+            <p key={i} className="rounded-xl border border-dashed border-neutral-600 px-3.5 py-5 text-neutral-400">
+              {pick ? "Add another player" : "Add a player"}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -218,7 +230,7 @@ export const Recording = ({ src }: { src: string }) => {
         ref={videoRef}
         // The time makes iOS show the first frame before it plays.
         src={`${src}#t=0.001`}
-        aria-label="Screen recording of the widget in the Sportsbook app"
+        aria-label="Screen recording of the widget in the DraftKings Sports app"
         className="absolute inset-0 size-full object-cover"
         muted
         loop

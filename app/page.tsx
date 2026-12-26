@@ -1,8 +1,10 @@
+import { AppStoreLink } from "@/components/AppStoreLink";
 import { Github, Linkedin } from "@/components/BrandIcons";
 import { ScrollLink } from "@/components/ScrollLink";
 import { SkillPool } from "@/components/SkillPool";
 import { WidgetStory } from "@/components/WidgetStory";
 import { buttonVariants } from "@/components/ui/button";
+import { getAppStats } from "@/lib/app-store";
 import { cn } from "@/lib/utils";
 import {
   AWS,
@@ -105,8 +107,9 @@ function T3Mark({ className }: { className?: string }) {
 /** Plays in the widget story's phone once `public/` has it. Read at build time. */
 const RECORDING = "/merch-widget.mp4";
 
-export default function Page() {
+export default async function Page() {
   const hasRecording = existsSync(path.join(process.cwd(), "public", RECORDING));
+  const appStats = await getAppStats();
 
   return (
     <>
@@ -156,7 +159,7 @@ export default function Page() {
       </section>
       <section id="my-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-0 py-16 md:py-20">
         <div className="mx-auto md:w-[80vw] lg:w-[90vw] xl:w-[75vw] max-w-[1400px]">
-          <WidgetStory recording={hasRecording ? RECORDING : undefined} />
+          <WidgetStory recording={hasRecording ? RECORDING : undefined} appLink={<AppStoreLink stats={appStats} />} />
         </div>
       </section>
     </>

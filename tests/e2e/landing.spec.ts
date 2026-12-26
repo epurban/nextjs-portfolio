@@ -92,13 +92,14 @@ test("nothing is wider than the screen", async ({ page }) => {
 test.describe("widget story", () => {
   const story = (page: Page) => page.locator("#my-work");
 
-  test("tapping a player in the phone opens Pick6 with that pick, and Back returns", async ({ page }) => {
+  test("tapping a player in the phone opens the Pick’Em tab with that pick, and Sports returns", async ({ page }) => {
     const pick = story(page).getByRole("button", { name: "Less than 268.5 Passing Yards for D. Mercer" });
     await pick.click();
     await expect(story(page).getByText("Less than 268.5 Passing Yards", { exact: true })).toBeInViewport();
     await expect(story(page).getByRole("button", { name: /It talks to the app/ })).toHaveAttribute("aria-pressed", "true");
-    await story(page).getByRole("button", { name: "Back to Sportsbook" }).click();
-    await expect(pick).toBeInViewport();
+    await expect(pick).toBeHidden();
+    await story(page).getByRole("button", { name: "Sports", exact: true }).click();
+    await expect(pick).toBeVisible();
   });
 
   test("each step changes the phone, and brings it into view", async ({ page }) => {
@@ -115,6 +116,11 @@ test.describe("widget story", () => {
 
   test("links to the live widget", async ({ page }) => {
     await expect(story(page).getByRole("link", { name: "See the live widget" })).toHaveAttribute("href", "https://pick6.draftkings.com/static-app/osb/merch-widget");
+  });
+
+  test("links to the app on the App Store", async ({ page }) => {
+    // Its numbers are only there if Apple answered during the build.
+    await expect(story(page).getByRole("link", { name: /DraftKings Sports on the App Store/ })).toHaveAttribute("href", /apps\.apple\.com\/.*id1375031369$/);
   });
 
   test("never makes the page scroll sideways", async ({ page }) => {
