@@ -15,10 +15,10 @@ export const metadata: Metadata = {
     default: `Edward Urban`,
     template: `%s | Edward Urban`,
   },
-  description: "Senior software engineer passionate about creating high quality user experiences and performant applications.",
+  description: "Senior software engineer helping lead frontend development for DraftKings Pick6. React, Next.js, Node.js, React Native and AI agent workflows.",
   openGraph: {
     title: "Edward Urban",
-    description: "Senior software engineer passionate about creating high quality user experiences and performant applications.",
+    description: "Senior software engineer helping lead frontend development for DraftKings Pick6. React, Next.js, Node.js, React Native and AI agent workflows.",
     url: baseUrl,
     siteName: "Edward Urban's Portfolio",
     locale: "en_US",
@@ -64,7 +64,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Navbar />
             <div className="flex-1 w-full overflow-y-auto">
-              <main className="min-w-0 w-full flex flex-col px-2 md:px-0 pt-12" style={{ viewTransitionName: "page-content" }}>
+              {/* Next scrolls a new page's first element into view. The margin makes that the very top, not just below this padding. */}
+              <main className="min-w-0 w-full flex flex-col px-2 md:px-0 pt-12 *:first:scroll-mt-[100vh]" style={{ viewTransitionName: "page-content" }}>
                 {children}
               </main>
             </div>

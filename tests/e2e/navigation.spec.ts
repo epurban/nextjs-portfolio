@@ -50,7 +50,7 @@ test.describe("unknown URL", () => {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "404 - Page Not Found" })).toBeVisible();
     await page.locator("#nav").getByRole("link", { name: "home" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban,");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban, 30x engineer,");
   });
 });
 
