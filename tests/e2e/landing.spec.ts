@@ -34,8 +34,8 @@ for (const [name, href, newTab] of [
   });
 }
 
-test("See my work scrolls to the section, clear of the nav", async ({ page }) => {
-  await page.getByRole("link", { name: "See my work" }).click();
+test("See my impact scrolls to the section, clear of the nav", async ({ page }) => {
+  await page.getByRole("link", { name: "See my impact" }).click();
   const section = page.locator("#my-work");
   await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
   // It stops under the 50px nav, or sooner if the page ends first.
@@ -45,7 +45,7 @@ test("See my work scrolls to the section, clear of the nav", async ({ page }) =>
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`See my work ${reducedMotion === "reduce" ? "jumps with reduced motion" : "scrolls smoothly"}`, async ({ page }) => {
+  test(`See my impact ${reducedMotion === "reduce" ? "jumps with reduced motion" : "scrolls smoothly"}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     /** Where the page is scrolled to in each frame after the click, until it has stayed put for a while. */
     const positions = await page.evaluate(async () => {
@@ -67,7 +67,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 
 test("scrolling by hand stops the smooth scroll", async ({ page, isMobile }) => {
   test.skip(isMobile, "touch devices have no wheel");
-  const link = page.getByRole("link", { name: "See my work" });
+  const link = page.getByRole("link", { name: "See my impact" });
   await link.click();
   await page.mouse.wheel(0, -2000);
   await page.waitForTimeout(1200);
@@ -76,16 +76,16 @@ test("scrolling by hand stops the smooth scroll", async ({ page, isMobile }) => 
 
 test("only the page content scrolls, so the nav stays put on a tall window", async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 1080 });
-  await page.getByRole("link", { name: "See my work" }).click();
+  await page.getByRole("link", { name: "See my impact" }).click();
   await expect(page.locator("#my-work").getByRole("heading", { level: 2 })).toBeInViewport();
   await expect(page.locator("#nav")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBe(0);
 });
 
-test("See my work can be used twice, and Back still works after it", async ({ page }) => {
+test("See my impact can be used twice, and Back still works after it", async ({ page }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  const link = page.getByRole("link", { name: "See my work" });
+  const link = page.getByRole("link", { name: "See my impact" });
   const heading = page.locator("#my-work").getByRole("heading", { level: 2 });
   await link.click();
   await expect(heading).toBeInViewport();
@@ -105,7 +105,7 @@ test("See my work can be used twice, and Back still works after it", async ({ pa
 });
 
 test("another page opens at its top, even while the homepage is still scrolling", async ({ page }) => {
-  await page.getByRole("link", { name: "See my work" }).click();
+  await page.getByRole("link", { name: "See my impact" }).click();
   await page.locator("#nav").getByRole("link", { name: "experience" }).click();
   await expect(page).toHaveURL("/experience");
   await expect.poll(() => page.locator("main").evaluate((main) => main.parentElement!.scrollTop)).toBe(0);
