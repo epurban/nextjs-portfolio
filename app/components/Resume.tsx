@@ -1,35 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Document, pdfjs, Page as PDFPage } from "react-pdf";
-import { cn } from "@/lib/utils";
-import "react-pdf/dist/Page/TextLayer.css";
-import "react-pdf/dist/Page/AnnotationLayer.css";
+import dynamic from "next/dynamic";
 import { useViewportMode, ViewportMode } from "@/hooks/useViewportMode";
 import { useMemo, useRef, useState, useEffect } from "react";
 import useMouse from "@react-hook/mouse-position";
 import { useHydrated } from "@/hooks/useHydrated";
+import { LoadingSpinner } from "./LoadingSpinner";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-
-const LoadingSpinner = () => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cn("animate-spin")}
-    >
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </svg>
-  );
-};
+// react-pdf reads `document` as soon as it is imported, so it can't be in the server bundle.
+const ResumePdf = dynamic(() => import("./ResumePdf").then((module) => module.ResumePdf), { ssr: false, loading: LoadingSpinner });
 
 export const Resume = () => {
   const viewport = useViewportMode();
@@ -101,7 +81,7 @@ export const Resume = () => {
     type: "spring",
     stiffness: 500,
     damping: 28,
-  };
+  } as const;
 
   const pdfSize: number = useMemo(() => {
     const maxSize = Math.min(800, windowWidth - 32); // 32px for padding/margins
@@ -162,9 +142,7 @@ export const Resume = () => {
         onMouseLeave={resumeLeave}
         tabIndex={0}
       >
-        <Document file="/ed-urban-resume.pdf" loading={<LoadingSpinner />}>
-          <PDFPage onLoadSuccess={onLoadSuccess} pageNumber={1} renderAnnotationLayer={false} renderTextLayer={false} width={pdfSize} height={pdfSize} />
-        </Document>
+        <ResumePdf width={pdfSize} onLoadSuccess={onLoadSuccess} />
       </motion.section>
       {hydrated && !isPDFLoading && viewport === ViewportMode.Mobile && (
         <motion.div

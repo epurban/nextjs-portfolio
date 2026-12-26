@@ -1,6 +1,7 @@
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin } from "@/components/BrandIcons";
+import { Mail } from "lucide-react";
 import {
   RemixDark,
   React,
@@ -21,7 +22,6 @@ import {
   HTML5,
   CSS3,
   Git,
-  Framer,
   // Expo,
   WebRTC,
   MongoDB,
@@ -101,7 +101,6 @@ export default function Page() {
           // { name: "Jest", icon: <Jest className="h-5 w-5" /> },
           // { name: "New Relic", icon: <ChartPie color="black" className="h-5 w-5" /> },
           // { name: "Figma", icon: <Figma className="h-5 w-5" /> },
-          // { name: "Framer Motion", icon: <Framer className="h-5 w-5" /> },
           // { name: "React Native", icon: <React className="h-5 w-5" /> },
           // { name: "Expo", icon: <Phone color="black" className="h-5 w-5" /> },
           // { name: "WebRTC", icon: <WebRTC className="h-5 w-5" /> },

@@ -27,7 +27,7 @@ const slideAnimations = {
   getInitial: (hasNavigated: boolean, direction: "left" | "right") => (hasNavigated ? { x: direction === "right" ? 300 : -300, opacity: 0 } : { opacity: 0 }),
   animate: { x: 0, opacity: 1 },
   getExit: (hasNavigated: boolean, direction: "left" | "right") => (hasNavigated ? { x: direction === "right" ? -300 : 300, opacity: 0 } : { opacity: 0 }),
-  transition: { duration: 0.35, type: "spring", bounce: 0.15 },
+  transition: { duration: 0.35, type: "spring" as const, bounce: 0.15 },
 };
 
 const focusOnMount = (node: HTMLElement | null) => node?.focus({ preventScroll: true });
