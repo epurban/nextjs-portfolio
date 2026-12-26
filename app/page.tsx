@@ -124,9 +124,9 @@ export default async function Page() {
               <Image src="/avatar.jpeg" width={60} height={60} alt="" className="size-12 sm:size-[60px] shrink-0 rounded-full bg-gray-400 object-cover" priority quality={100} />
               Edward Urban,
             </span>{" "}
-            30x engineer,
+            30x engineer.
           </h1>
-          <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. I help lead frontend development for DraftKings Pick6, and I harness AI to speed up my team's workflows while maintaining the quality, security and performance that customer-facing software requires. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
+          <p className="mb-4">{`I'm passionate about creating high quality user experiences and performant applications. I help lead frontend development for DraftKings Pick6, and I harness AI to speed up my team's workflows while maintaining the quality, security and performance that customer-facing software requires. SSR web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
           <div className="flex flex-wrap items-center gap-2">
             <ScrollLink to="how-i-work" className={buttonVariants({ size: "lg" })}>
               See how I work

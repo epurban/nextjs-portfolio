@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test("introduces Edward with a loaded avatar", async ({ page }) => {
   await expect(page).toHaveTitle("Edward Urban");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban, 30x engineer,");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban, 30x engineer.");
   const avatar = page.locator("h1 img");
   await expect(avatar).toBeVisible();
   await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

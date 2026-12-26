@@ -4,7 +4,7 @@ const PAGES = [
   { link: "experience", path: "/experience", title: "Experience | Edward Urban", content: "DraftKings Pick6" },
   { link: "education", path: "/education", title: "Education | Edward Urban", content: "Digital Technology Leadership Program" },
   { link: "resume", path: "/resume", title: "Resume | Edward Urban", content: null },
-  { link: "home", path: "/", title: "Edward Urban", content: "a senior software engineer" },
+  { link: "home", path: "/", title: "Edward Urban", content: "SSR web development is my expertise" },
 ];
 
 test.describe("client navigation", () => {
@@ -50,7 +50,7 @@ test.describe("unknown URL", () => {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "404 - Page Not Found" })).toBeVisible();
     await page.locator("#nav").getByRole("link", { name: "home" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban, 30x engineer,");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edward Urban, 30x engineer.");
   });
 });
 
