@@ -15,8 +15,8 @@ const STEPS = [
   { id: "testing", title: "I led testing across iOS, Android and web", text: "I led functional testing and bug tracking across the native iOS, native Android and web teams." },
   {
     id: "scaling",
-    title: "We made room before launch",
-    text: "Putting the widget in the DraftKings Sports app would lead to more traffic for Pick6 web. I load tested our infrastructure, then raised our scaling profiles to handle an expected 3x in traffic at peak.",
+    title: "We made it fast and ready to scale",
+    text: "The widget would bring Pick6 web an expected 3x in traffic at peak. I scoped Redis caching for its routes, cut the API calls made before first render, load tested, and raised our scaling profiles.",
   },
 ] as const;
 

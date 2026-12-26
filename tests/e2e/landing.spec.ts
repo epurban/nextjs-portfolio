@@ -139,7 +139,7 @@ test.describe("widget story", () => {
     await step(/I led testing/).click();
     await story(page).getByRole("button", { name: "Loading" }).click();
     await expect(story(page).getByRole("button", { name: /for D. Mercer/ })).toHaveCount(0);
-    await step(/We made room/).click();
+    await step(/We made it fast/).click();
     await expect(story(page).getByText("After: scaled up for the expected traffic")).toBeInViewport();
     await expect(story(page).getByRole("button", { name: /for D. Mercer/ }).first()).toBeVisible();
   });

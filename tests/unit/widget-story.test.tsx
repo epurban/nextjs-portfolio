@@ -87,9 +87,9 @@ describe("WidgetStory with the drawing", () => {
   it("drops a pending change when another step is chosen", () => {
     render(<WidgetStory />);
     fireEvent.click(button(/It talks to the native app/));
-    fireEvent.click(button(/We made room/));
+    fireEvent.click(button(/We made it fast/));
     advance(5000);
-    expect(button(/We made room/)).toHaveAttribute("aria-pressed", "true");
+    expect(button(/We made it fast/)).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/^After/)).toBeInTheDocument();
   });
 });
