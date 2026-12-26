@@ -34,8 +34,8 @@ test("lists every project with its logo and links", async ({ page }) => {
     ["View Source", "https://github.com/epurban/EdParty", "_blank"],
     ["Visit Site", "https://ninonline.com", "_blank"],
     ["Visit Site", "https://lumoradeals.com", "_blank"],
-    ["View Source", "https://github.com/epurban/nextjs-portfolio", "_blank"],
     ["Watch Video", "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66", "_blank"],
+    ["View Source", "https://github.com/epurban/nextjs-portfolio", "_blank"],
   ]);
   await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(4);
 });

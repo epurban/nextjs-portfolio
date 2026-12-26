@@ -38,21 +38,6 @@ const projects: ProjectCardProps[] = [
     images: [],
   },
   {
-    title: "edwardurban.com",
-    description: "An updated personal portfolio website created using React with Next.js 15, Tailwind for styling, and Shadcn for base components.",
-    logo: { url: "/you-are-here.png", alt: "You are here icon" },
-    images: [],
-    linkText: "View Source",
-    linkUrl: "https://github.com/epurban/nextjs-portfolio",
-  },
-  {
-    title: "AWS Data Exfiltration Prevention",
-    description:
-      "During my time at GE's Cyber center in Richmond, I led development and testing of a serverless flow to prevent data exfiltration of AMI images in our AWS cloud accounts. A potential attack vector for a large company which at the time AWS did not provide any native means of whitelist accounts, users with access could send AMI images to external AWS accounts within the AWS console. This flow was serverless and used CloudWatch, Step Functions, Lambda Functions, and DynamoDB. The Lambda functions were written in Python, and I created terraform templates to deploy this bot across all 100+ GE Corporate cloud accounts.",
-    logo: { url: "/ge.png", alt: "General Electric meatball" },
-    images: [],
-  },
-  {
     title: "DraftKings Marketplace",
     description:
       "An NFT marketplace which allowed users to purchase digital memorabilia and player cards to be used in our gamified NFT experience, known as Reignmakers. Notable features that I tech planned and delivered include the Bulk Listings Manager, Inline Card Actions, a Revamped Virtualized Grid, Time Extension Auctions, a Revamped Pack Reveal Experience, and Dark Mode.",
@@ -65,6 +50,21 @@ const projects: ProjectCardProps[] = [
     ],
     linkText: "Watch Video",
     linkUrl: "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66",
+  },
+  {
+    title: "AWS Data Exfiltration Prevention",
+    description:
+      "During my time at GE's Cyber center in Richmond, I led development and testing of a serverless flow to prevent data exfiltration of AMI images in our AWS cloud accounts. A potential attack vector for a large company which at the time AWS did not provide any native means of whitelist accounts, users with access could send AMI images to external AWS accounts within the AWS console. This flow was serverless and used CloudWatch, Step Functions, Lambda Functions, and DynamoDB. The Lambda functions were written in Python, and I created terraform templates to deploy this bot across all 100+ GE Corporate cloud accounts.",
+    logo: { url: "/ge.png", alt: "General Electric meatball" },
+    images: [],
+  },
+  {
+    title: "edwardurban.com",
+    description: "An updated personal portfolio website created using React with Next.js 15, Tailwind for styling, and Shadcn for base components.",
+    logo: { url: "/you-are-here.png", alt: "You are here icon" },
+    images: [],
+    linkText: "View Source",
+    linkUrl: "https://github.com/epurban/nextjs-portfolio",
   },
   {
     title: "Edparty",
