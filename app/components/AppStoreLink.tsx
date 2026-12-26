@@ -11,7 +11,7 @@ export const AppStoreLink = ({ stats }: { stats: AppStats | null }) => {
       href={APP_STORE_URL}
       target="_blank"
       rel="noreferrer"
-      className="rounded-sm underline underline-offset-4 outline-none hover:text-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="rounded-sm underline decoration-2 underline-offset-[6px] outline-none hover:text-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500"
     >
       DraftKings Sports app
     </a>

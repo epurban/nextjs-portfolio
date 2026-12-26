@@ -153,9 +153,11 @@ export const WidgetStory = ({ recording, appStats = null }: WidgetStoryProps) =>
   return (
     <div className="grid gap-x-12 gap-y-5 lg:gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto_1fr]">
       <div>
-        <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter text-balance">Pick6, inside the DraftKings Sports app</h2>
+        <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter text-balance">
+          Pick6, inside the <AppStoreLink stats={appStats} />
+        </h2>
         <p className="max-w-[60ch]">
-          I architected the widget that brings Pick6 players into the <AppStoreLink stats={appStats} />, and led its development across teams. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
+          I architected the widget that brings Pick6 players into our most popular native app, and led its development across teams. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
         </p>
       </div>
       <div className="min-w-0">

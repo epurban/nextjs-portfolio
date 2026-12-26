@@ -165,7 +165,7 @@ test.describe("widget story", () => {
   });
 
   test("links to the app on the App Store", async ({ page }) => {
-    await expect(story(page).getByRole("link", { name: "DraftKings Sports app" })).toHaveAttribute("href", /apps\.apple\.com\/.*id1375031369$/);
+    await expect(story(page).getByRole("heading", { level: 2 }).getByRole("link", { name: "DraftKings Sports app" })).toHaveAttribute("href", /apps\.apple\.com\/.*id1375031369$/);
   });
 
   test("never makes the page scroll sideways", async ({ page }) => {
