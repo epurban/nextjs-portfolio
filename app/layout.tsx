@@ -15,10 +15,10 @@ export const metadata: Metadata = {
     default: `Edward Urban`,
     template: `%s | Edward Urban`,
   },
-  description: "Senior software engineer passionate about creating high quality user experiences and performant applications.",
+  description: "Senior software engineer helping lead frontend development for DraftKings Pick6. React, Next.js, Node.js, React Native and AI agent workflows.",
   openGraph: {
     title: "Edward Urban",
-    description: "Senior software engineer passionate about creating high quality user experiences and performant applications.",
+    description: "Senior software engineer helping lead frontend development for DraftKings Pick6. React, Next.js, Node.js, React Native and AI agent workflows.",
     url: baseUrl,
     siteName: "Edward Urban's Portfolio",
     locale: "en_US",
