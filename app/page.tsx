@@ -126,7 +126,7 @@ export default async function Page() {
             </span>{" "}
             30x engineer,
           </h1>
-          <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. I help lead frontend development for DraftKings Pick6, and I harness AI to speed up my workflow while maintaining the quality, security and performance that customer-facing software requires. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
+          <p className="mb-4">{`a senior software engineer passionate about creating high quality user experiences and performant applications. I help lead frontend development for DraftKings Pick6, and I harness AI to speed up my team's workflows while maintaining the quality, security and performance that customer-facing software requires. Web development is my expertise, but I'm also experienced working on backend APIs, mobile applications, and online multiplayer games.`}</p>
           <div className="flex flex-wrap items-center gap-2">
             <ScrollLink to="how-i-work" className={buttonVariants({ size: "lg" })}>
               See how I work
