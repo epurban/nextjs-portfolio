@@ -112,12 +112,12 @@ test.describe("skill honeycomb", () => {
     )!;
   };
 
-  test("lists 50 skills and draws an icon for each", async ({ page }) => {
-    await expect(page.getByRole("list", { name: "Skills" }).getByRole("listitem")).toHaveCount(50);
+  test("lists 46 skills and draws an icon for each", async ({ page }) => {
+    await expect(page.getByRole("list", { name: "Skills" }).getByRole("listitem")).toHaveCount(46);
     const icons = field(page).locator("[data-skill]");
-    await expect(icons).toHaveCount(50);
+    await expect(icons).toHaveCount(46);
     // T3 Code's is text.
-    await expect(icons.locator("svg")).toHaveCount(49);
+    await expect(icons.locator("svg")).toHaveCount(45);
     expect((await dots(page)).length).toBeGreaterThan(20);
   });
 
