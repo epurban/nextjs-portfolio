@@ -117,8 +117,8 @@ export default async function Page() {
 
   return (
     <>
-      <section className="mx-3 md:mx-[10%] mt-10 lg:mt-0 mb-6 lg:mb-0 flex flex-col lg:flex-row justify-center items-center gap-10 lg:min-h-[calc(100vh-50px)]">
-        <div className="flex flex-1 flex-col justify-center max-w-xl">
+      <section className="mx-3 md:mx-auto md:w-[80vw] lg:w-[90vw] xl:w-[75vw] max-w-[1400px] mt-10 lg:mt-0 mb-6 lg:mb-0 flex flex-col lg:flex-row justify-center lg:justify-between items-center gap-10 lg:min-h-[calc(100vh-50px)]">
+        <div className="flex flex-1 flex-col justify-center max-w-xl lg:max-w-3xl">
           <h1 className="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tighter">
             <span className="flex items-center gap-3 sm:gap-4">
               <Image src="/avatar.jpeg" width={60} height={60} alt="" className="size-12 sm:size-[60px] shrink-0 rounded-full bg-gray-400 object-cover" priority quality={100} />
@@ -161,8 +161,8 @@ export default async function Page() {
         </div>
         <SkillPool skills={SKILLS} />
       </section>
-      <section id="how-i-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-[10%] py-16 md:py-20">
-        <div className="mx-auto max-w-5xl">
+      <section id="how-i-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-0 py-16 md:py-20">
+        <div className="mx-auto md:w-[80vw] lg:w-[90vw] xl:w-[75vw] max-w-[1400px]">
           <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter">{HOW_I_WORK.heading}</h2>
           <p className="mb-10 max-w-[62ch]">{HOW_I_WORK.intro}</p>
           <div className="mb-14 grid gap-x-10 gap-y-7 md:grid-cols-3">

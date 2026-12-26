@@ -38,7 +38,10 @@ test("See how I work scrolls to the section, clear of the nav", async ({ page })
   await page.getByRole("link", { name: "See how I work" }).click();
   const section = page.locator("#how-i-work");
   await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
-  await expect.poll(async () => Math.round((await section.boundingBox())!.y)).toBe(50);
+  // It stops under the 50px nav, or sooner if the page ends first.
+  const { height } = (await section.boundingBox())!;
+  const top = Math.max(50, page.viewportSize()!.height - height);
+  await expect.poll(async () => Math.abs((await section.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
 });
 
 test("See how I work can be used twice, and Back still works after it", async ({ page }) => {
