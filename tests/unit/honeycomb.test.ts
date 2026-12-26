@@ -16,16 +16,23 @@ function run(honeycomb: Honeycomb, seconds: number, overrides: Partial<StepOptio
 }
 
 describe("Honeycomb", () => {
-  it.each([400, 330])("highlights all 50 skills within four minutes at %ipx", (diameter) => {
-    expect(new Set(run(new Honeycomb(50, diameter), 240, { diameter })).size).toBe(50);
+  it.each([400, 330, 290])("highlights every skill in the order given, for 2.5 seconds each, at %ipx", (diameter) => {
+    const honeycomb = new Honeycomb(50, diameter);
+    const turns = [{ skill: honeycomb.active, seconds: 0 }];
+    run(honeycomb, 260, { diameter }, () => {
+      if (honeycomb.active !== turns.at(-1)!.skill) turns.push({ skill: honeycomb.active, seconds: 0 });
+      turns.at(-1)!.seconds += FRAME;
+    });
+    expect(turns.length).toBeGreaterThan(100);
+    expect(turns.map(({ skill }) => skill)).toEqual(turns.map((_, i) => i % 50));
+    for (const { seconds } of turns.slice(1, -1)) expect(Math.abs(seconds - 2.5)).toBeLessThan(0.1);
   });
 
-  it("starts with the first skills in the middle and highlights them first", () => {
+  it("starts with the first skill in the middle", () => {
     const honeycomb = new Honeycomb(50);
     expect(honeycomb.active).toBe(0);
     const { x, y } = honeycomb.dots[0];
     expect(Math.hypot(x, y)).toBeLessThan(60);
-    expect(Math.max(...(run(honeycomb, 12) as number[]))).toBeLessThan(12);
   });
 
   it("keeps the highlighted dot well inside the rim, and every dot inside it", () => {

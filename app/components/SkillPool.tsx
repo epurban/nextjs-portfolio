@@ -12,7 +12,7 @@ interface Skill {
 }
 
 interface SkillPoolProps {
-  /** Earlier skills start nearer the centre and are highlighted first. */
+  /** In the order they are highlighted. */
   skills: Skill[];
 }
 

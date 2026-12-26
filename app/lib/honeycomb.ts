@@ -48,8 +48,9 @@ export interface StepOptions {
 const wrap = (value: number, size: number) => ((value % size) + size) % size;
 
 /**
- * A honeycomb that drifts forever. Its slots scroll through a circle, and each takes the longest-waiting
- * skill as it enters and gives it back as it leaves, so a skill is never in two places.
+ * A honeycomb that drifts forever. Its slots scroll through a circle, and each takes a waiting skill as it
+ * enters and gives it back as it leaves, so a skill is never in two places. Skills are highlighted in the
+ * order they were given, so a slot takes one whose turn comes while the slot is clearly visible.
  */
 export class Honeycomb {
   readonly dots: Dot[];
@@ -106,9 +107,25 @@ export class Honeycomb {
         entering.push(slot);
       }
     });
-    // Centre first, so the first skills given start in the middle.
+    if (!entering.length) return;
+    // Centre first, so the first skill given starts in the middle.
     entering.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
-    for (const slot of entering) slot.skill = this.waiting.shift() ?? null;
+    const turns = this.dots.map((_, skill) => skill).sort((a, b) => this.lastActive[a] - this.lastActive[b]);
+    const untilNextTurn = this.active === null ? 0 : HIGHLIGHT_SECONDS - this.activeFor;
+    this.waiting.sort((a, b) => turns.indexOf(a) - turns.indexOf(b));
+    for (const slot of entering) {
+      const fits = this.waiting.findIndex((skill) => this.isClear(slot, untilNextTurn + turns.indexOf(skill) * HIGHLIGHT_SECONDS));
+      // If none fits, take the one needed last.
+      slot.skill = this.waiting.splice(fits, 1)[0] ?? null;
+    }
+  }
+
+  /** Whether a slot will be clearly visible for a whole turn that starts after this many seconds of drifting. */
+  private isClear(slot: Slot, delay: number) {
+    return [delay, delay + HIGHLIGHT_SECONDS].every((seconds) => {
+      const x = slot.x + seconds * DRIFT.x;
+      return Math.abs(x) < this.radius * 0.65 && Math.hypot(x, slot.y + seconds * DRIFT.y) < this.radius - RIM * 0.9;
+    });
   }
 
   private updateHighlight(seconds: number, drift: boolean, cycle: boolean, pointer: Point | null) {
@@ -123,32 +140,21 @@ export class Honeycomb {
     this.activeFor += seconds;
     // Move on when its time is up, or before it shrinks away at the rim.
     if (current && current.edge >= 0.8 && this.activeFor <= HIGHLIGHT_SECONDS) return;
-    // Drifting brings every skill in eventually. Standing still, some would never get a turn.
-    if (!drift && cycle && this.dots.length > 1) {
-      this.bringIn(this.lastActive.indexOf(Math.min(...this.lastActive)));
-      return;
-    }
-    const next = this.longestAgo();
-    if (next) this.highlight(next.skill!);
+    this.bringIn(this.lastActive.indexOf(Math.min(...this.lastActive)), drift);
   }
 
-  /** The clearly visible slot whose skill was highlighted longest ago, leaving out the current one. */
-  private longestAgo() {
-    const candidates = this.slots.filter(
-      (slot) => slot.skill !== null && slot.skill !== this.active && slot.edge > 0.97 && Math.abs(slot.x) < this.radius * 0.65,
-    );
-    return candidates.length ? candidates.reduce((a, b) => (this.lastActive[a.skill!] <= this.lastActive[b.skill!] ? a : b)) : null;
-  }
-
-  /** Highlights any skill. One that is waiting or shrunk at the rim swaps places with a clearly visible one. */
-  private bringIn(skill: number) {
+  /** Highlights any skill. One that can't be seen clearly swaps places with the clear one needed last. */
+  private bringIn(skill: number, drift = false) {
     const from = this.slots.find((slot) => slot.skill === skill);
-    const to = this.longestAgo();
-    if (to && !(from && from.edge > 0.9)) {
-      if (from) from.skill = to.skill;
-      else this.waiting[this.waiting.indexOf(skill)] = to.skill!;
-      to.skill = skill;
-      this.pushes[skill].grow = 0;
+    if (!from || (drift ? !this.isClear(from, 0) : from.edge <= 0.9)) {
+      const clear = this.slots.filter((slot) => slot.skill !== null && slot.skill !== this.active && this.isClear(slot, 0));
+      if (clear.length) {
+        const to = clear.reduce((a, b) => (this.lastActive[a.skill!] >= this.lastActive[b.skill!] ? a : b));
+        if (from) from.skill = to.skill;
+        else this.waiting[this.waiting.indexOf(skill)] = to.skill!;
+        to.skill = skill;
+        this.pushes[skill].grow = 0;
+      }
     }
     this.highlight(skill);
   }
