@@ -132,16 +132,32 @@ test.describe("widget story", () => {
     await expect(pick).toBeVisible();
   });
 
-  test("each step changes the phone, and brings it into view", async ({ page }) => {
+  test("each step changes the phone", async ({ page, isMobile }) => {
     const step = (name: RegExp) => story(page).getByRole("button", { name });
+    const players = story(page).getByRole("button", { name: /for D. Mercer/ });
     await step(/It talks to the native app/).click();
-    await expect(story(page).getByText("More than 268.5 Passing Yards", { exact: true })).toBeInViewport();
+    await expect(story(page).getByText("More than 268.5 Passing Yards", { exact: true })).toBeVisible();
     await step(/I led testing/).click();
-    await story(page).getByRole("button", { name: "Loading" }).click();
-    await expect(story(page).getByRole("button", { name: /for D. Mercer/ })).toHaveCount(0);
+    await expect(players).toHaveCount(0);
+    await expect(players.first()).toBeVisible();
+    await expect(story(page).getByTestId("step-detail")).toBeVisible({ visible: !isMobile });
     await step(/We made it fast/).click();
-    await expect(story(page).getByText("After: scaled up for the expected traffic")).toBeInViewport();
-    await expect(story(page).getByRole("button", { name: /for D. Mercer/ }).first()).toBeVisible();
+    await expect(step(/We made it fast/)).toBeInViewport({ ratio: 0.9 });
+    if (!isMobile) await expect(story(page).getByText("After: scaled up for the expected traffic")).toBeInViewport();
+  });
+
+  test("swiping the steps starts the one it ends on, and a dot goes to its step", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the steps are a list on wide screens");
+    const step = (name: RegExp) => story(page).getByRole("button", { name });
+    await story(page).getByRole("list").first().evaluate((list) => list.scrollBy({ left: list.clientWidth * 0.8, behavior: "smooth" }));
+    await expect(step(/It talks to the native app/)).toHaveAttribute("aria-pressed", "true");
+    await expect(step(/Pick’Em/)).toHaveAttribute("aria-pressed", "true");
+    await step(/Part 4 of 4/).click();
+    await expect(step(/We made it fast/)).toHaveAttribute("aria-pressed", "true");
+    await expect(step(/We made it fast/)).toBeInViewport({ ratio: 0.9 });
+    // The row passes other steps on its way, and must not stop on one.
+    await page.waitForTimeout(800);
+    await expect(step(/We made it fast/)).toHaveAttribute("aria-pressed", "true");
   });
 
   test("links to the live widget", async ({ page }) => {
@@ -149,8 +165,7 @@ test.describe("widget story", () => {
   });
 
   test("links to the app on the App Store", async ({ page }) => {
-    // Its numbers are only there if Apple answered during the build.
-    await expect(story(page).getByRole("link", { name: /DraftKings Sports on the App Store/ })).toHaveAttribute("href", /apps\.apple\.com\/.*id1375031369$/);
+    await expect(story(page).getByRole("link", { name: "DraftKings Sports app" })).toHaveAttribute("href", /apps\.apple\.com\/.*id1375031369$/);
   });
 
   test("never makes the page scroll sideways", async ({ page }) => {

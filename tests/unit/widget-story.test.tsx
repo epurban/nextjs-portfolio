@@ -84,6 +84,21 @@ describe("WidgetStory with the drawing", () => {
     expect(button("Sports")).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("plays through the states to test, until one is chosen", () => {
+    render(<WidgetStory />);
+    fireEvent.click(button(/I led testing/));
+    expect(button("Loading")).toHaveAttribute("aria-pressed", "true");
+    advance(1500);
+    expect(button("Ready")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Loading"));
+    advance(5000);
+    expect(button("Loading")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button(/I led testing/));
+    advance(1500);
+    advance(1500);
+    expect(button("Picked")).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("drops a pending change when another step is chosen", () => {
     render(<WidgetStory />);
     fireEvent.click(button(/It talks to the native app/));

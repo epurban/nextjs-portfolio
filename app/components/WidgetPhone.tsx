@@ -141,7 +141,10 @@ export const WidgetScreen = ({ outlined, loading, pick, opened, onPick, onOpen, 
         <div inert={opened} className={cn(PANEL, "px-2.5 pt-2", opened && "invisible -translate-x-full")}>
           <div className={surroundings}>
             <GameRow />
-            <GameRow />
+            {/* Left out on small screens, so that more of the widget shows under the steps. */}
+            <div className="hidden lg:block">
+              <GameRow />
+            </div>
           </div>
           <div className={cn("my-2 rounded-[14px] bg-neutral-950 transition-shadow motion-reduce:transition-none", outlined && "ring-3 ring-blue-500")}>
             <div className="flex items-center justify-between px-3.5 py-1 text-sm font-semibold whitespace-nowrap">
@@ -163,6 +166,7 @@ export const WidgetScreen = ({ outlined, loading, pick, opened, onPick, onOpen, 
             </div>
           </div>
           <div className={surroundings}>
+            <GameRow />
             <GameRow />
             <GameRow />
             <GameRow />

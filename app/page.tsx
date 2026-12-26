@@ -1,4 +1,3 @@
-import { AppStoreLink } from "@/components/AppStoreLink";
 import { Github, Linkedin } from "@/components/BrandIcons";
 import { ScrollLink } from "@/components/ScrollLink";
 import { SkillPool } from "@/components/SkillPool";
@@ -157,9 +156,9 @@ export default async function Page() {
         </div>
         <SkillPool skills={SKILLS} />
       </section>
-      <section id="my-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-0 py-16 md:py-20">
+      <section id="my-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-0 py-10 md:py-20">
         <div className="mx-auto md:w-[80vw] lg:w-[90vw] xl:w-[75vw] max-w-[1400px]">
-          <WidgetStory recording={hasRecording ? RECORDING : undefined} appLink={<AppStoreLink stats={appStats} />} />
+          <WidgetStory recording={hasRecording ? RECORDING : undefined} appStats={appStats} />
         </div>
       </section>
     </>
