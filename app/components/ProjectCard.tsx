@@ -79,7 +79,7 @@ export const ProjectCard = ({ description, title, logo, images, video, linkText,
         animate="rest"
         tabIndex={0}
       >
-        <Card className="break-inside-avoid mb-6">
+        <Card className="mb-6">
           <CardHeader>
             <span>
               <Image

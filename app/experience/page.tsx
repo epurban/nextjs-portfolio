@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "A showcase of Edward Urban's professional experience and personal projects.",
 };
 
+/** On wide screens these alternate between the left and right columns, so the first two are side by side at the top. */
 const projects: ProjectCardProps[] = [
   {
     title: "DraftKings Pick6",
@@ -100,9 +101,19 @@ const projects: ProjectCardProps[] = [
 export default function Page() {
   return (
     <section className="flex flex-col items-center w-full mt-[10%] mb-[10%]">
-      <div className="columns-1 lg:columns-2 gap-6 w-[90vw] xl:w-[75vw] max-w-[1400px]">
-        {projects.map((project, index) => (
-          <ProjectCard key={index} {...project} />
+      <div className="flex flex-col lg:flex-row lg:gap-6 w-[90vw] xl:w-[75vw] max-w-[1400px]">
+        {[0, 1].map((column) => (
+          // On small screens the columns disappear, and `order` puts the cards back in one list.
+          <div key={column} className="contents lg:block lg:min-w-0 lg:flex-1">
+            {projects.map(
+              (project, index) =>
+                index % 2 === column && (
+                  <div key={project.title} style={{ order: index }}>
+                    <ProjectCard {...project} />
+                  </div>
+                ),
+            )}
+          </div>
         ))}
       </div>
     </section>

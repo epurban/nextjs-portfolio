@@ -31,13 +31,24 @@ test("lists every project with its logo and links", async ({ page }) => {
   const links = cards.getByRole("link");
   expect(await links.evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("target")]))).toEqual([
     ["Visit Site", "https://pick6.draftkings.com", "_blank"],
+    ["View Source", "https://github.com/epurban/EdParty", "_blank"],
+    ["Visit Site", "https://ninonline.com", "_blank"],
     ["Visit Site", "https://lumoradeals.com", "_blank"],
     ["View Source", "https://github.com/epurban/nextjs-portfolio", "_blank"],
     ["Watch Video", "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66", "_blank"],
-    ["View Source", "https://github.com/epurban/EdParty", "_blank"],
-    ["Visit Site", "https://ninonline.com", "_blank"],
   ]);
   await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(4);
+});
+
+test("Lumora is beside Pick6 on wide screens, and right below it on phones", async ({ page, isMobile }) => {
+  await page.goto("/experience");
+  const cards = page.locator('[data-slot="card"]');
+  const boxes = await cards.evaluateAll((all) =>
+    all.map((el) => ({ title: el.querySelector('[data-slot="card-title"]')!.textContent, x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y })),
+  );
+  const [first, second] = boxes.sort((a, b) => a.y - b.y || a.x - b.x);
+  expect([first.title, second.title]).toEqual(["DraftKings Pick6", "Lumora"]);
+  expect(second.y === first.y).toBe(!isMobile);
 });
 
 test.describe("Lumora video", () => {
