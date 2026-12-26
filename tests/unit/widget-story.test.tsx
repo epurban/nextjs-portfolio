@@ -86,7 +86,7 @@ describe("WidgetStory with the drawing", () => {
 
   it("drops a pending change when another step is chosen", () => {
     render(<WidgetStory />);
-    fireEvent.click(button(/It talks to the app/));
+    fireEvent.click(button(/It talks to the native app/));
     fireEvent.click(button(/We made room/));
     advance(5000);
     expect(button(/We made room/)).toHaveAttribute("aria-pressed", "true");

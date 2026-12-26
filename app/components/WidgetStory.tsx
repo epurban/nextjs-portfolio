@@ -9,14 +9,14 @@ const STEPS = [
   { id: "webview", title: "It’s a web page inside a native app", text: "The widget is a Pick6 page, shown in a webview in the DraftKings Sports app." },
   {
     id: "bridge",
-    title: "It talks to the app around it",
-    text: "A tap sends a message over a native bridge package. The app answers with a deeplink that opens Pick6 in its Pick’Em tab.",
+    title: "It talks to the native app around it",
+    text: "A tap sends a message via our native bridge package, which deeplinks to our Pick6 product.",
   },
   { id: "testing", title: "I led testing across iOS, Android and web", text: "I led functional testing and bug tracking across the native iOS, native Android and web teams." },
   {
     id: "scaling",
     title: "We made room before launch",
-    text: "Putting the widget in the DraftKings Sports app would lead to more traffic for Pick6. I load tested our infrastructure, then raised its scaling profiles to match what we expected.",
+    text: "Putting the widget in the DraftKings Sports app would lead to more traffic for Pick6 web. I load tested our infrastructure, then raised our scaling profiles to handle an expected 3x in traffic at peak.",
   },
 ] as const;
 
@@ -208,7 +208,7 @@ export const WidgetStory = ({ recording, appLink }: WidgetStoryProps) => {
           rel="noreferrer"
           className="mt-3 inline-flex min-h-11 items-center underline underline-offset-4 outline-none hover:text-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500"
         >
-          See the live widget
+          See the live widget route
         </a>
       </div>
     </div>

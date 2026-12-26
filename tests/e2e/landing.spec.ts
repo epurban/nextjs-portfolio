@@ -126,7 +126,7 @@ test.describe("widget story", () => {
     const pick = story(page).getByRole("button", { name: "Less than 268.5 Passing Yards for D. Mercer" });
     await pick.click();
     await expect(story(page).getByText("Less than 268.5 Passing Yards", { exact: true })).toBeInViewport();
-    await expect(story(page).getByRole("button", { name: /It talks to the app/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(story(page).getByRole("button", { name: /It talks to the native app/ })).toHaveAttribute("aria-pressed", "true");
     await expect(pick).toBeHidden();
     await story(page).getByRole("button", { name: "Sports", exact: true }).click();
     await expect(pick).toBeVisible();
@@ -134,7 +134,7 @@ test.describe("widget story", () => {
 
   test("each step changes the phone, and brings it into view", async ({ page }) => {
     const step = (name: RegExp) => story(page).getByRole("button", { name });
-    await step(/It talks to the app/).click();
+    await step(/It talks to the native app/).click();
     await expect(story(page).getByText("More than 268.5 Passing Yards", { exact: true })).toBeInViewport();
     await step(/I led testing/).click();
     await story(page).getByRole("button", { name: "Loading" }).click();
@@ -145,7 +145,7 @@ test.describe("widget story", () => {
   });
 
   test("links to the live widget", async ({ page }) => {
-    await expect(story(page).getByRole("link", { name: "See the live widget" })).toHaveAttribute("href", "https://pick6.draftkings.com/static-app/osb/merch-widget");
+    await expect(story(page).getByRole("link", { name: "See the live widget route" })).toHaveAttribute("href", "https://pick6.draftkings.com/static-app/osb/merch-widget");
   });
 
   test("links to the app on the App Store", async ({ page }) => {
