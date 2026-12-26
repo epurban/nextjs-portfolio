@@ -44,6 +44,36 @@ test("See my work scrolls to the section, clear of the nav", async ({ page }) =>
   await expect.poll(async () => Math.abs((await section.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
 });
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`See my work ${reducedMotion === "reduce" ? "jumps with reduced motion" : "scrolls smoothly"}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    /** Where the page is scrolled to in each frame after the click, until it has stayed put for a while. */
+    const positions = await page.evaluate(async () => {
+      const scroller = document.querySelector("main")!.parentElement!;
+      document.querySelector<HTMLElement>('a[href="#my-work"]')!.click();
+      const seen = [scroller.scrollTop];
+      for (let still = 0; still < 20; ) {
+        await new Promise(requestAnimationFrame);
+        still = scroller.scrollTop === seen.at(-1) ? still + 1 : 0;
+        seen.push(scroller.scrollTop);
+      }
+      return [...new Set(seen)];
+    });
+    expect(positions.at(-1)).toBeGreaterThan(100);
+    if (reducedMotion === "reduce") expect(positions).toHaveLength(1);
+    else expect(positions.length).toBeGreaterThan(5);
+  });
+}
+
+test("scrolling by hand stops the smooth scroll", async ({ page, isMobile }) => {
+  test.skip(isMobile, "touch devices have no wheel");
+  const link = page.getByRole("link", { name: "See my work" });
+  await link.click();
+  await page.mouse.wheel(0, -2000);
+  await page.waitForTimeout(1200);
+  await expect(link).toBeInViewport();
+});
+
 test("only the page content scrolls, so the nav stays put on a tall window", async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 1080 });
   await page.getByRole("link", { name: "See my work" }).click();
@@ -74,7 +104,7 @@ test("See my work can be used twice, and Back still works after it", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("another page opens at its top after scrolling down the homepage", async ({ page }) => {
+test("another page opens at its top, even while the homepage is still scrolling", async ({ page }) => {
   await page.getByRole("link", { name: "See my work" }).click();
   await page.locator("#nav").getByRole("link", { name: "experience" }).click();
   await expect(page).toHaveURL("/experience");

@@ -1,6 +1,7 @@
 "use client";
 
 import { PhoneFrame, Recording, SAMPLE_PICK, WidgetScreen, type Pick } from "@/components/WidgetPhone";
+import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
@@ -31,6 +32,7 @@ interface WidgetStoryProps {
 }
 
 export const WidgetStory = ({ recording, appLink }: WidgetStoryProps) => {
+  const scrollToElement = useSmoothScroll();
   const stageRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [step, setStep] = useState<StepId>("webview");
@@ -82,7 +84,7 @@ export const WidgetStory = ({ recording, appLink }: WidgetStoryProps) => {
     if (next === "scaling") later(() => setScaled(true), 700);
     // On small screens the steps are below the phone, which would change out of sight.
     const stage = stageRef.current;
-    if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ behavior: "smooth" });
+    if (stage && stage.getBoundingClientRect().top < 0) scrollToElement(stage);
   };
 
   // The states to test can only be shown by the drawing.
