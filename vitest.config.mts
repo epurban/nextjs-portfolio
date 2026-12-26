@@ -5,7 +5,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "app"),
-      app: path.resolve(import.meta.dirname, "app"),
     },
   },
   test: {

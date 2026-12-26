@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import robots from "app/robots";
-import sitemap, { baseUrl } from "app/sitemap";
+import robots from "@/robots";
+import sitemap, { baseUrl } from "@/sitemap";
 
 describe("sitemap", () => {
   it("lists every page at its production URL, and each one has a page file", async () => {

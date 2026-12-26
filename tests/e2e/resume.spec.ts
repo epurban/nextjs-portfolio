@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 const PDF = readFileSync("public/ed-urban-resume.pdf");
@@ -12,7 +13,7 @@ test("opens directly in the browser as a PDF", async ({ request }) => {
   expect((await response.body()).equals(PDF)).toBe(true);
 });
 
-test("draws the resume on the page", async ({ page }) => {
+const expectResumeDrawn = async (page: Page) => {
   await page.goto("/resume");
   const canvas = page.locator("canvas");
   await expect(canvas).toBeVisible();
@@ -30,6 +31,18 @@ test("draws the resume on the page", async ({ page }) => {
   const { width, height } = (await canvas.boundingBox())!;
   expect(height / width).toBeCloseTo(11 / 8.5, 1);
   expect(width).toBeLessThanOrEqual(page.viewportSize()!.width);
+};
+
+test("draws the resume on the page", async ({ page }) => {
+  await expectResumeDrawn(page);
+});
+
+test.describe("in a browser from 2024", () => {
+  test.use({ olderBrowser: true });
+
+  test("draws the resume on the page", async ({ page }) => {
+    await expectResumeDrawn(page);
+  });
 });
 
 test("downloads the PDF", async ({ page, isMobile }) => {

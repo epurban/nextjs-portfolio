@@ -23,7 +23,7 @@ const swipe = async (page: Page, target: Locator, dx: number) => {
 test("lists every project with its logo and links", async ({ page }) => {
   await page.goto("/experience");
   const cards = page.locator('[data-slot="card"]');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(9);
   for (const logo of await cards.locator('[data-slot="card-header"] img').all()) {
     await logo.scrollIntoViewIfNeeded();
     await expect.poll(() => isLoaded(logo)).toBe(true);
@@ -31,12 +31,80 @@ test("lists every project with its logo and links", async ({ page }) => {
   const links = cards.getByRole("link");
   expect(await links.evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("target")]))).toEqual([
     ["Visit Site", "https://pick6.draftkings.com", "_blank"],
-    ["View Source", "https://github.com/epurban/nextjs-portfolio", "_blank"],
-    ["Watch Video", "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66", "_blank"],
     ["View Source", "https://github.com/epurban/EdParty", "_blank"],
     ["Visit Site", "https://ninonline.com", "_blank"],
+    ["Visit Site", "https://lumoradeals.com", "_blank"],
+    ["Watch Video", "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66", "_blank"],
+    ["View Source", "https://github.com/epurban/nextjs-portfolio", "_blank"],
   ]);
-  await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(4);
+});
+
+test("Lumora is beside Pick6 on wide screens, and right below it on phones", async ({ page, isMobile }) => {
+  await page.goto("/experience");
+  const cards = page.locator('[data-slot="card"]');
+  const boxes = await cards.evaluateAll((all) =>
+    all.map((el) => ({ title: el.querySelector('[data-slot="card-title"]')!.textContent, x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y })),
+  );
+  const [first, second] = boxes.sort((a, b) => a.y - b.y || a.x - b.x);
+  expect([first.title, second.title]).toEqual(["DraftKings Pick6", "Lumora"]);
+  expect(second.y === first.y).toBe(!isMobile);
+});
+
+test.describe("Lumora video", () => {
+  const card = (page: Page) => page.locator('[data-slot="card"]').filter({ hasText: "Lumora is my company" });
+  const inCard = (page: Page) => card(page).locator("video");
+  const isPlaying = (video: Locator) => video.evaluate((el: HTMLVideoElement) => !el.paused && el.currentTime > 0);
+  const scrollTo = (page: Page, target: Locator) => target.evaluate((el) => el.scrollIntoView({ block: "center" }));
+
+  test("downloads and plays once it is in view, and pauses out of it", async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+    await page.goto("/experience");
+    await page.waitForTimeout(1000);
+    expect(requests.filter((url) => url.endsWith(".mp4"))).toEqual([]);
+    await scrollTo(page, inCard(page));
+    await expect.poll(() => isPlaying(inCard(page))).toBe(true);
+    await scrollTo(page, page.getByText("DraftKings Pick6"));
+    await expect.poll(() => isPlaying(inCard(page))).toBe(false);
+  });
+
+  test("stays paused once paused", async ({ page }) => {
+    await page.goto("/experience");
+    await scrollTo(page, inCard(page));
+    await card(page).getByRole("button", { name: "Pause video" }).click();
+    await page.waitForTimeout(500);
+    expect(await isPlaying(inCard(page))).toBe(false);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("waits for Play with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/experience");
+    await scrollTo(page, inCard(page));
+    await page.waitForTimeout(500);
+    expect(await isPlaying(inCard(page))).toBe(false);
+    await card(page).getByRole("button", { name: "Play video" }).click();
+    await expect.poll(() => isPlaying(inCard(page))).toBe(true);
+  });
+
+  test("opens in fullscreen where it was, and Escape returns to the card", async ({ page }) => {
+    await page.goto("/experience");
+    await scrollTo(page, inCard(page));
+    await expect.poll(() => inCard(page).evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(1);
+    const opener = page.getByRole("button", { name: "Open Lumora video in fullscreen" });
+    await opener.click();
+    const large = page.getByRole("dialog", { name: "Lumora video" }).locator("video");
+    await expect.poll(() => isPlaying(large)).toBe(true);
+    expect(await large.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(1);
+    expect(await isPlaying(inCard(page))).toBe(false);
+    expect((await large.boundingBox())!.width).toBeGreaterThan(page.viewportSize()!.width * 0.85);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect.poll(() => isPlaying(inCard(page))).toBe(true);
+  });
 });
 
 test("preloads the first screenshot of each carousel", async ({ request }) => {

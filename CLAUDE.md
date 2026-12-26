@@ -27,9 +27,25 @@ Branches are `feat/<slug>` or `fix/<slug>`, cut from `main` and merged into it.
 - **`<main>` is a stacking context**, because of its `viewTransitionName`. No z-index inside it can rise
   above the navbar. Anything that covers the page has to be portalled to `document.body`.
 - **A mouse drag ends in a click.** An element that is both draggable and clickable has to ignore it.
-- **The resume needs the internet.** `Resume.tsx` loads the pdf.js worker from unpkg at the version
+- **The resume needs the internet.** `ResumePdf.tsx` loads the pdf.js worker from unpkg at the version
   `react-pdf` depends on. The E2E fixture serves that file locally, so after a `react-pdf` upgrade also
   check that the unpkg URL exists.
-- **`pnpm lint` already fails**, with 17 errors in `app/`, mostly React Compiler rules. A change should add none.
+- **pdf.js has to be its legacy build**, set in `next.config.js` and in the worker URL. The modern one crashes
+  the resume page in browsers from 2025 and earlier, and current Chromium won't show it.
+  `pdfjs-dist` is a direct dependency only so that alias resolves: keep it at exactly the version `react-pdf` uses.
+- **`ResumePdf` must stay behind `ssr: false`.** Importing `react-pdf` on the server throws, and fails the build.
+- **The homepage phone plays `public/merch-widget.mp4` if that file exists at build time.** Without it, the phone shows a drawing.
+  The real widget can't be framed: DraftKings sends `X-Frame-Options: SAMEORIGIN`.
+- **The App Store numbers on the homepage are read from Apple** in `lib/app-store.ts`, at build and then daily. If Apple can't be
+  reached, the page shows the link without them. Apple has no embed for them.
+- **`SkillPool` draws outside React.** `lib/honeycomb.ts` holds the motion and the component writes styles straight to the
+  dots each frame. Rendering 46 dots 60 times a second through React state would be slow.
+- **The page scrolls inside a `div` in `layout.tsx`, which has to stay `relative`.** Otherwise absolute elements, `sr-only` ones
+  included, stretch the document behind it, and scrolling to a section can carry the navbar off screen.
+- **Link to a section of the same page with `ScrollLink`**, not a plain `<a href="#…">`. `next-view-transitions` freezes on a
+  repeated hash link and breaks Back after one.
+- **Two packages are held back.** `typescript` stays on 6 until `typescript-eslint` supports 7 (its peer
+  range is `<6.1.0`). `@types/node` stays on the major in `.nvmrc`, which is also what Vercel runs.
+- **`pnpm lint` already fails**, with 15 errors in `app/`, mostly React Compiler rules. A change should add none.
 - **`typecheck` and `build` can't run at once.** The build rewrites `.next/types`, which `tsc` reads.
-- **A push may not deploy.** Deployments so far were made with the Vercel CLI, not by a push to `main`.
+- **A push may not deploy.** Past deployments look like they came from the Vercel CLI, and PRs get no preview.

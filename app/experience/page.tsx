@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "A showcase of Edward Urban's professional experience and personal projects.",
 };
 
+/** On wide screens these alternate between the left and right columns, so the first two are side by side at the top. */
 const projects: ProjectCardProps[] = [
   {
     title: "DraftKings Pick6",
@@ -20,24 +21,19 @@ const projects: ProjectCardProps[] = [
     linkUrl: "https://pick6.draftkings.com",
   },
   {
+    title: "Lumora",
+    description:
+      "Lumora is my company, an AI platform that helps deal professionals speed up their deal flow. It sources the key data from important financial documents such as tax returns, P&Ls and bank statements, turns it into a deal snapshot, and matches each deal with capital providers, scoring how well each one fits and explaining why. Building it made me an expert in taking AI workflows to production: document parsing with LlamaIndex, structured extraction and tool-calling agents with the Vercel AI SDK, OpenAI and Anthropic models, and long-running background jobs with Trigger.dev. It all runs on Next.js, with Postgres and row level security on Supabase, and organizations and roles through Clerk.",
+    logo: { url: "/lumora-logo.png", alt: "Lumora logo", style: { background: "white", borderRadius: "12px", padding: "4px", height: "50px" } },
+    images: [],
+    video: { url: "/lumora.mp4", poster: "/lumora-poster.jpg", alt: "Lumora ranking lenders for a demo deal, with a score and reasons for each" },
+    linkText: "Visit Site",
+    linkUrl: "https://lumoradeals.com",
+  },
+  {
     title: "GE Cloud Service Center",
     description:
       "The Cloud Service Center is an internal full-stack web application I created with TypeScript React and Golang to enable cloud gatekeepers across various GE business units to manage their catalog of 800+ AWS and Azure cloud environments. The backend service communicates with our interal Cloud team's API for a master list of AWS accounts, and uses RBAC roles to determine account ownership for management. From there it uses AWS and Azure APIs and is granted federated access into individual accounts to perform actions such as decommissioning environments, spinning up new resources, tagging assets, and managing service control policies.",
-    logo: { url: "/ge.png", alt: "General Electric meatball" },
-    images: [],
-  },
-  {
-    title: "edwardurban.com",
-    description: "An updated personal portfolio website created using React with Next.js 15, Tailwind for styling, and Shadcn for base components.",
-    logo: { url: "/you-are-here.png", alt: "You are here icon" },
-    images: [],
-    linkText: "View Source",
-    linkUrl: "https://github.com/epurban/nextjs-portfolio",
-  },
-  {
-    title: "AWS Data Exfiltration Prevention",
-    description:
-      "During my time at GE's Cyber center in Richmond, I led development and testing of a serverless flow to prevent data exfiltration of AMI images in our AWS cloud accounts. A potential attack vector for a large company which at the time AWS did not provide any native means of whitelist accounts, users with access could send AMI images to external AWS accounts within the AWS console. This flow was serverless and used CloudWatch, Step Functions, Lambda Functions, and DynamoDB. The Lambda functions were written in Python, and I created terraform templates to deploy this bot across all 100+ GE Corporate cloud accounts.",
     logo: { url: "/ge.png", alt: "General Electric meatball" },
     images: [],
   },
@@ -54,6 +50,21 @@ const projects: ProjectCardProps[] = [
     ],
     linkText: "Watch Video",
     linkUrl: "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66",
+  },
+  {
+    title: "AWS Data Exfiltration Prevention",
+    description:
+      "During my time at GE's Cyber center in Richmond, I led development and testing of a serverless flow to prevent data exfiltration of AMI images in our AWS cloud accounts. A potential attack vector for a large company which at the time AWS did not provide any native means of whitelist accounts, users with access could send AMI images to external AWS accounts within the AWS console. This flow was serverless and used CloudWatch, Step Functions, Lambda Functions, and DynamoDB. The Lambda functions were written in Python, and I created terraform templates to deploy this bot across all 100+ GE Corporate cloud accounts.",
+    logo: { url: "/ge.png", alt: "General Electric meatball" },
+    images: [],
+  },
+  {
+    title: "edwardurban.com",
+    description: "An updated personal portfolio website created using React with Next.js 15, Tailwind for styling, and Shadcn for base components.",
+    logo: { url: "/you-are-here.png", alt: "You are here icon" },
+    images: [],
+    linkText: "View Source",
+    linkUrl: "https://github.com/epurban/nextjs-portfolio",
   },
   {
     title: "Edparty",
@@ -90,9 +101,19 @@ const projects: ProjectCardProps[] = [
 export default function Page() {
   return (
     <section className="flex flex-col items-center w-full mt-[10%] mb-[10%]">
-      <div className="columns-1 lg:columns-2 gap-6 w-[90vw] xl:w-[75vw] max-w-[1400px]">
-        {projects.map((project, index) => (
-          <ProjectCard key={index} {...project} />
+      <div className="flex flex-col lg:flex-row lg:gap-6 w-[90vw] xl:w-[75vw] max-w-[1400px]">
+        {[0, 1].map((column) => (
+          // On small screens the columns disappear, and `order` puts the cards back in one list.
+          <div key={column} className="contents lg:block lg:min-w-0 lg:flex-1">
+            {projects.map(
+              (project, index) =>
+                index % 2 === column && (
+                  <div key={project.title} style={{ order: index }}>
+                    <ProjectCard {...project} />
+                  </div>
+                ),
+            )}
+          </div>
         ))}
       </div>
     </section>

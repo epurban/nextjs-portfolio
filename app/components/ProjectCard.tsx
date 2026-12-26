@@ -9,6 +9,7 @@ import { Img } from "./types";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { CardVideo, type CardVideoProps } from "./CardVideo";
 import { CarouselControls } from "./CarouselControls";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -18,6 +19,8 @@ export interface ProjectCardProps {
   description: string;
   logo: Img;
   images: Img[];
+  /** Shown instead of images. Plays while it is in view. */
+  video?: CardVideoProps;
   linkText?: string;
   linkUrl?: string;
   cutoffAtTop?: boolean;
@@ -27,19 +30,21 @@ const slideAnimations = {
   getInitial: (hasNavigated: boolean, direction: "left" | "right") => (hasNavigated ? { x: direction === "right" ? 300 : -300, opacity: 0 } : { opacity: 0 }),
   animate: { x: 0, opacity: 1 },
   getExit: (hasNavigated: boolean, direction: "left" | "right") => (hasNavigated ? { x: direction === "right" ? -300 : 300, opacity: 0 } : { opacity: 0 }),
-  transition: { duration: 0.35, type: "spring", bounce: 0.15 },
+  transition: { duration: 0.35, type: "spring" as const, bounce: 0.15 },
 };
 
 const focusOnMount = (node: HTMLElement | null) => node?.focus({ preventScroll: true });
 
-export const ProjectCard = ({ description, title, logo, images, linkText, linkUrl, cutoffAtTop = false }: ProjectCardProps) => {
+export const ProjectCard = ({ description, title, logo, images, video, linkText, linkUrl, cutoffAtTop = false }: ProjectCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [videoTime, setVideoTime] = useState(0);
   const hydrated = useHydrated();
   // Browsers fire a click when a mouse drag ends on the element it started on.
   const wasDragged = useRef(false);
   const openerRef = useRef<HTMLDivElement>(null);
+  const videoOpenerRef = useRef<HTMLButtonElement>(null);
 
   const cardCarousel = useCarousel(images.length);
   const fullscreenCarousel = useCarousel(images.length);
@@ -52,7 +57,7 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
 
   const closeFullscreen = () => {
     setIsFullscreen(false);
-    openerRef.current?.focus({ preventScroll: true });
+    (videoOpenerRef.current ?? openerRef.current)?.focus({ preventScroll: true });
   };
 
   // On the document, because focus drops to <body> when a focused arrow unmounts.
@@ -67,8 +72,14 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
 
   return (
     <>
-      <motion.div whileHover="hovered" whileFocus="hovered" initial="rest" animate="rest" tabIndex={0}>
-        <Card className="break-inside-avoid mb-6">
+      <motion.div
+        whileHover="hovered"
+        whileFocus="hovered"
+        initial="rest"
+        animate="rest"
+        tabIndex={0}
+      >
+        <Card className="mb-6">
           <CardHeader>
             <span>
               <Image
@@ -94,6 +105,20 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
               <CardDescription>{description}</CardDescription>
             </span>
           </CardHeader>
+          {video && (
+            <CardContent>
+              <CardVideo
+                {...video}
+                title={title}
+                openerRef={videoOpenerRef}
+                isFullscreen={isFullscreen}
+                onOpen={(time) => {
+                  setVideoTime(time);
+                  setIsFullscreen(true);
+                }}
+              />
+            </CardContent>
+          )}
           {images.length > 0 && (
             <CardContent className="relative" style={{ width: "100%", height: "auto" }}>
               <div
@@ -184,7 +209,7 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                 className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 outline-none"
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${title} images`}
+                aria-label={`${title} ${video ? "video" : "images"}`}
                 ref={focusOnMount}
                 tabIndex={-1}
                 onPointerDown={() => {
@@ -205,7 +230,8 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                     aspectRatio: "16/9",
                     zIndex: 60,
                   }}
-                  drag="x"
+                  // A drag would fight the video's own time slider.
+                  drag={video ? false : "x"}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.2}
                   onDragStart={() => {
@@ -213,37 +239,53 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
                   }}
                   onDragEnd={fullscreenCarousel.handleDragEnd}
                 >
-                  <AnimatePresence>
-                    <motion.div
-                      key={fullscreenCarousel.currentIndex}
-                      initial={slideAnimations.getInitial(fullscreenCarousel.hasNavigated, fullscreenCarousel.slideDirection)}
-                      animate={slideAnimations.animate}
-                      exit={slideAnimations.getExit(fullscreenCarousel.hasNavigated, fullscreenCarousel.slideDirection)}
-                      transition={slideAnimations.transition}
-                      className="w-full h-full absolute inset-0"
-                    >
-                      <Image
-                        className={`object-cover w-full h-full transition-opacity duration-200 ${imageLoaded ? "opacity-100" : "opacity-0"} ${
-                          cutoffAtTop ? "object-bottom" : "object-top"
-                        }`}
-                        src={images[fullscreenCarousel.currentIndex].url}
-                        alt={images[fullscreenCarousel.currentIndex].alt}
-                        priority
-                        quality={100}
-                        fill
-                        draggable={false}
-                      />
-                    </motion.div>
-                  </AnimatePresence>
+                  {video ? (
+                    <video
+                      src={`${video.url}#t=${videoTime}`}
+                      poster={video.poster}
+                      aria-label={video.alt}
+                      className="size-full bg-black object-contain"
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                    />
+                  ) : (
+                    <>
+                      <AnimatePresence>
+                        <motion.div
+                          key={fullscreenCarousel.currentIndex}
+                          initial={slideAnimations.getInitial(fullscreenCarousel.hasNavigated, fullscreenCarousel.slideDirection)}
+                          animate={slideAnimations.animate}
+                          exit={slideAnimations.getExit(fullscreenCarousel.hasNavigated, fullscreenCarousel.slideDirection)}
+                          transition={slideAnimations.transition}
+                          className="w-full h-full absolute inset-0"
+                        >
+                          <Image
+                            className={`object-cover w-full h-full transition-opacity duration-200 ${imageLoaded ? "opacity-100" : "opacity-0"} ${
+                              cutoffAtTop ? "object-bottom" : "object-top"
+                            }`}
+                            src={images[fullscreenCarousel.currentIndex].url}
+                            alt={images[fullscreenCarousel.currentIndex].alt}
+                            priority
+                            quality={100}
+                            fill
+                            draggable={false}
+                          />
+                        </motion.div>
+                      </AnimatePresence>
 
-                  <CarouselControls
-                    totalImages={images.length}
-                    currentIndex={fullscreenCarousel.currentIndex}
-                    showControls={fullscreenCarousel.showControls}
-                    onNavigate={fullscreenCarousel.navigate}
-                    onGoToIndex={fullscreenCarousel.goToIndex}
-                    size="large"
-                  />
+                      <CarouselControls
+                        totalImages={images.length}
+                        currentIndex={fullscreenCarousel.currentIndex}
+                        showControls={fullscreenCarousel.showControls}
+                        onNavigate={fullscreenCarousel.navigate}
+                        onGoToIndex={fullscreenCarousel.goToIndex}
+                        size="large"
+                      />
+                    </>
+                  )}
 
                   <button
                     onClick={closeFullscreen}
