@@ -9,6 +9,7 @@ import { Img } from "./types";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { CardVideo, type CardVideoProps } from "./CardVideo";
 import { CarouselControls } from "./CarouselControls";
 import { useCarousel } from "@/hooks/useCarousel";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -18,6 +19,8 @@ export interface ProjectCardProps {
   description: string;
   logo: Img;
   images: Img[];
+  /** Plays while the card is hovered over. */
+  video?: CardVideoProps;
   linkText?: string;
   linkUrl?: string;
   cutoffAtTop?: boolean;
@@ -32,10 +35,11 @@ const slideAnimations = {
 
 const focusOnMount = (node: HTMLElement | null) => node?.focus({ preventScroll: true });
 
-export const ProjectCard = ({ description, title, logo, images, linkText, linkUrl, cutoffAtTop = false }: ProjectCardProps) => {
+export const ProjectCard = ({ description, title, logo, images, video, linkText, linkUrl, cutoffAtTop = false }: ProjectCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const hydrated = useHydrated();
   // Browsers fire a click when a mouse drag ends on the element it started on.
   const wasDragged = useRef(false);
@@ -67,7 +71,16 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
 
   return (
     <>
-      <motion.div whileHover="hovered" whileFocus="hovered" initial="rest" animate="rest" tabIndex={0}>
+      <motion.div
+        whileHover="hovered"
+        whileFocus="hovered"
+        initial="rest"
+        animate="rest"
+        tabIndex={0}
+        // A tap also enters the card, and would start the video just before its button is clicked.
+        onPointerEnter={(e) => setIsHovered(e.pointerType === "mouse")}
+        onPointerLeave={() => setIsHovered(false)}
+      >
         <Card className="break-inside-avoid mb-6">
           <CardHeader>
             <span>
@@ -94,6 +107,11 @@ export const ProjectCard = ({ description, title, logo, images, linkText, linkUr
               <CardDescription>{description}</CardDescription>
             </span>
           </CardHeader>
+          {video && (
+            <CardContent>
+              <CardVideo {...video} hovered={isHovered} />
+            </CardContent>
+          )}
           {images.length > 0 && (
             <CardContent className="relative" style={{ width: "100%", height: "auto" }}>
               <div

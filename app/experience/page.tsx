@@ -20,6 +20,16 @@ const projects: ProjectCardProps[] = [
     linkUrl: "https://pick6.draftkings.com",
   },
   {
+    title: "Lumora",
+    description:
+      "Lumora is my company, an AI platform that helps deal professionals speed up their deal flow. It sources the key data from important financial documents such as tax returns, P&Ls and bank statements, turns it into a deal snapshot, and matches each deal with capital providers, scoring how well each one fits and explaining why. Building it made me an expert in taking AI workflows to production: document parsing with LlamaIndex, structured extraction and tool-calling agents with the Vercel AI SDK, OpenAI and Anthropic models, and long-running background jobs with Trigger.dev. It all runs on Next.js, with Postgres and row level security on Supabase, and organizations and roles through Clerk.",
+    logo: { url: "/lumora-logo.png", alt: "Lumora logo", style: { background: "white", borderRadius: "12px", padding: "4px", height: "50px" } },
+    images: [],
+    video: { url: "/lumora.mp4", poster: "/lumora-poster.jpg", alt: "Lumora ranking lenders for a demo deal, with a score and reasons for each" },
+    linkText: "Visit Site",
+    linkUrl: "https://lumoradeals.com",
+  },
+  {
     title: "GE Cloud Service Center",
     description:
       "The Cloud Service Center is an internal full-stack web application I created with TypeScript React and Golang to enable cloud gatekeepers across various GE business units to manage their catalog of 800+ AWS and Azure cloud environments. The backend service communicates with our interal Cloud team's API for a master list of AWS accounts, and uses RBAC roles to determine account ownership for management. From there it uses AWS and Azure APIs and is granted federated access into individual accounts to perform actions such as decommissioning environments, spinning up new resources, tagging assets, and managing service control policies.",

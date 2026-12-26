@@ -23,7 +23,7 @@ const swipe = async (page: Page, target: Locator, dx: number) => {
 test("lists every project with its logo and links", async ({ page }) => {
   await page.goto("/experience");
   const cards = page.locator('[data-slot="card"]');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(9);
   for (const logo of await cards.locator('[data-slot="card-header"] img').all()) {
     await logo.scrollIntoViewIfNeeded();
     await expect.poll(() => isLoaded(logo)).toBe(true);
@@ -31,12 +31,49 @@ test("lists every project with its logo and links", async ({ page }) => {
   const links = cards.getByRole("link");
   expect(await links.evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("target")]))).toEqual([
     ["Visit Site", "https://pick6.draftkings.com", "_blank"],
+    ["Visit Site", "https://lumoradeals.com", "_blank"],
     ["View Source", "https://github.com/epurban/nextjs-portfolio", "_blank"],
     ["Watch Video", "https://youtu.be/ElzyGrCVjwc?list=PLCJVf8kosMyJwU24CDArrdwTDPxbgIyyh&t=66", "_blank"],
     ["View Source", "https://github.com/epurban/EdParty", "_blank"],
     ["Visit Site", "https://ninonline.com", "_blank"],
   ]);
   await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(3);
+});
+
+test.describe("Lumora video", () => {
+  const card = (page: Page) => page.locator('[data-slot="card"]').filter({ hasText: "Lumora is my company" });
+  const isPlaying = (page: Page) => card(page).locator("video").evaluate((video: HTMLVideoElement) => !video.paused && video.currentTime > 0);
+
+  test("isn't downloaded until it plays", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+    await page.goto("/experience");
+    await card(page).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1000);
+    expect(requests.filter((url) => url.endsWith(".mp4"))).toEqual([]);
+    expect(await isPlaying(page)).toBe(false);
+  });
+
+  test("plays while the card is hovered over", async ({ page, isMobile }) => {
+    test.skip(isMobile, "touch devices have no hover");
+    await page.goto("/experience");
+    await card(page).getByText("Lumora is my company").hover();
+    await expect.poll(() => isPlaying(page)).toBe(true);
+    await page.mouse.move(2, 300);
+    await expect.poll(() => isPlaying(page)).toBe(false);
+  });
+
+  test("the button plays and pauses it by touch", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "touch only");
+    await page.goto("/experience");
+    await card(page).getByText("Lumora is my company").tap();
+    await page.waitForTimeout(500);
+    expect(await isPlaying(page)).toBe(false);
+    await card(page).getByRole("button", { name: "Play video" }).tap();
+    await expect.poll(() => isPlaying(page)).toBe(true);
+    await card(page).getByRole("button", { name: "Pause video" }).tap();
+    await expect.poll(() => isPlaying(page)).toBe(false);
+  });
 });
 
 test("preloads the first screenshot of each carousel", async ({ request }) => {
