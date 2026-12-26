@@ -1,6 +1,6 @@
 "use client";
 
-import { AppStoreLink } from "@/components/AppStoreLink";
+import { AppIcon, AppStoreLink } from "@/components/AppStoreLink";
 import { PhoneFrame, Recording, SAMPLE_PICK, WidgetScreen, type Pick } from "@/components/WidgetPhone";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 import type { AppStats } from "@/lib/app-store";
@@ -153,9 +153,12 @@ export const WidgetStory = ({ recording, appStats = null }: WidgetStoryProps) =>
   return (
     <div className="grid gap-x-12 gap-y-5 lg:gap-y-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto_1fr]">
       <div>
-        <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter text-balance">
-          Pick6, inside the <AppStoreLink stats={appStats} />
-        </h2>
+        <div className="mb-4 flex items-center gap-3 sm:gap-4">
+          <AppIcon className="size-14 sm:size-[72px]" />
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tighter text-balance">
+            Pick6, inside the <AppStoreLink stats={appStats} />
+          </h2>
+        </div>
         <p className="max-w-[60ch]">
           I architected the widget that brings Pick6 players into our most popular native app, and led its development across teams. {recording ? "Pick a part of the story." : "Pick a part of the story, or tap the phone."}
         </p>

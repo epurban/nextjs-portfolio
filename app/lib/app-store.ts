@@ -3,7 +3,6 @@ const APP_ID = "1375031369";
 export const APP_STORE_URL = `https://apps.apple.com/us/app/draftkings-sports-casino/id${APP_ID}`;
 
 export interface AppStats {
-  icon: string;
   stars: string;
   ratings: string;
   /** Its place among the free apps in the Sports category, if it is in the top ten. */
@@ -27,9 +26,8 @@ const getRank = async () => {
 export const getAppStats = async (): Promise<AppStats | null> => {
   try {
     const [{ results }, rank] = await Promise.all([getJson(`https://itunes.apple.com/lookup?id=${APP_ID}&country=us`), getRank().catch(() => null)]);
-    const { artworkUrl100, averageUserRating, userRatingCount } = results[0];
+    const { averageUserRating, userRatingCount } = results[0];
     return {
-      icon: artworkUrl100,
       stars: averageUserRating.toFixed(1),
       ratings: new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(userRatingCount),
       rank,

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AppStoreLink } from "@/components/AppStoreLink";
 import { APP_STORE_URL, getAppStats } from "@/lib/app-store";
 
-const APP = { artworkUrl100: "https://is1-ssl.mzstatic.com/image/thumb/a.png", averageUserRating: 4.82124, userRatingCount: 1445128 };
+const APP = { averageUserRating: 4.82124, userRatingCount: 1445128 };
 const entry = (id: string) => ({ id: { attributes: { "im:id": id } } });
 
 /** Each answer is a body, or null for an error. */
@@ -16,7 +16,7 @@ const stubApple = (lookup: unknown, chart: unknown) =>
 describe("getAppStats", () => {
   it("reads the rating and the place in the Sports chart", async () => {
     stubApple({ results: [APP] }, { feed: { entry: [entry("1"), entry("1375031369")] } });
-    expect(await getAppStats()).toEqual({ icon: APP.artworkUrl100, stars: "4.8", ratings: "1.4M", rank: 2 });
+    expect(await getAppStats()).toEqual({ stars: "4.8", ratings: "1.4M", rank: 2 });
   });
 
   it("leaves the place out when the app isn't in the chart, or the chart fails", async () => {
@@ -35,7 +35,7 @@ describe("getAppStats", () => {
 });
 
 describe("AppStoreLink", () => {
-  const stats = { icon: APP.artworkUrl100, stars: "4.8", ratings: "1.4M", rank: 2 };
+  const stats = { stars: "4.8", ratings: "1.4M", rank: 2 };
   const open = async () => {
     fireEvent.focus(screen.getByRole("link", { name: "DraftKings Sports app" }));
     return screen.findByRole("tooltip");

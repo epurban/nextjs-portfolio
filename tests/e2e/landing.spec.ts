@@ -164,6 +164,12 @@ test.describe("widget story", () => {
     await expect(story(page).getByRole("link", { name: "See the live widget route" })).toHaveAttribute("href", "https://pick6.draftkings.com/static-app/osb/merch-widget");
   });
 
+  test("shows the app's icon beside the heading", async ({ page }) => {
+    const icon = story(page).locator("img").first();
+    await icon.scrollIntoViewIfNeeded();
+    await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  });
+
   test("links to the app on the App Store", async ({ page }) => {
     await expect(story(page).getByRole("heading", { level: 2 }).getByRole("link", { name: "DraftKings Sports app" })).toHaveAttribute("href", /apps\.apple\.com\/.*id1375031369$/);
   });
