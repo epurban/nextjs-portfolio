@@ -10,7 +10,7 @@ export const MAX_DIAMETER = 400;
 const DRIFT = { x: -16, y: -7 };
 /** Over this distance from the rim, dots shrink away to nothing. */
 const RIM = 62;
-const HIGHLIGHT_SECONDS = 2.5;
+const HIGHLIGHT_SECONDS = 2;
 const HIGHLIGHT_SCALE = 1.5;
 const PUSH_RADIUS = 120;
 const PUSH_DISTANCE = 15;
