@@ -34,9 +34,9 @@ for (const [name, href, newTab] of [
   });
 }
 
-test("See how I work scrolls to the section, clear of the nav", async ({ page }) => {
-  await page.getByRole("link", { name: "See how I work" }).click();
-  const section = page.locator("#how-i-work");
+test("See my work scrolls to the section, clear of the nav", async ({ page }) => {
+  await page.getByRole("link", { name: "See my work" }).click();
+  const section = page.locator("#my-work");
   await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
   // It stops under the 50px nav, or sooner if the page ends first.
   const { height } = (await section.boundingBox())!;
@@ -44,11 +44,19 @@ test("See how I work scrolls to the section, clear of the nav", async ({ page })
   await expect.poll(async () => Math.abs((await section.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
 });
 
-test("See how I work can be used twice, and Back still works after it", async ({ page }) => {
+test("only the page content scrolls, so the nav stays put on a tall window", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 1080 });
+  await page.getByRole("link", { name: "See my work" }).click();
+  await expect(page.locator("#my-work").getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(page.locator("#nav")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBe(0);
+});
+
+test("See my work can be used twice, and Back still works after it", async ({ page }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  const link = page.getByRole("link", { name: "See how I work" });
-  const heading = page.locator("#how-i-work").getByRole("heading", { level: 2 });
+  const link = page.getByRole("link", { name: "See my work" });
+  const heading = page.locator("#my-work").getByRole("heading", { level: 2 });
   await link.click();
   await expect(heading).toBeInViewport();
   await link.scrollIntoViewIfNeeded();
@@ -67,7 +75,7 @@ test("See how I work can be used twice, and Back still works after it", async ({
 });
 
 test("another page opens at its top after scrolling down the homepage", async ({ page }) => {
-  await page.getByRole("link", { name: "See how I work" }).click();
+  await page.getByRole("link", { name: "See my work" }).click();
   await page.locator("#nav").getByRole("link", { name: "experience" }).click();
   await expect(page).toHaveURL("/experience");
   await expect.poll(() => page.locator("main").evaluate((main) => main.parentElement!.scrollTop)).toBe(0);
@@ -81,18 +89,38 @@ test("nothing is wider than the screen", async ({ page }) => {
   }
 });
 
-test("shows the last year of GitHub contributions", async ({ page, isMobile }) => {
-  const graph = page.getByRole("img", { name: /^GitHub contribution graph: [\d,]+ contributions in the last year$/ });
-  await graph.scrollIntoViewIfNeeded();
-  await expect(graph).toBeVisible();
-  const days = graph.locator("[data-date]:visible");
-  // About a year, or six months on a phone.
-  expect(await days.count()).toBeGreaterThan(isMobile ? 180 : 360);
-  const day = days.nth(30);
-  expect((await day.boundingBox())!.width).toBeGreaterThan(8);
-  if (isMobile) await day.tap();
-  else await day.hover();
-  await expect(page.locator("figcaption")).toHaveText(/contributions? on \w+ \d+, \d{4}$/);
+test.describe("widget story", () => {
+  const story = (page: Page) => page.locator("#my-work");
+
+  test("tapping a player in the phone opens Pick6 with that pick, and Back returns", async ({ page }) => {
+    const pick = story(page).getByRole("button", { name: "Less than 268.5 Passing Yards for D. Mercer" });
+    await pick.click();
+    await expect(story(page).getByText("Less than 268.5 Passing Yards", { exact: true })).toBeInViewport();
+    await expect(story(page).getByRole("button", { name: /It talks to the app/ })).toHaveAttribute("aria-pressed", "true");
+    await story(page).getByRole("button", { name: "Back to Sportsbook" }).click();
+    await expect(pick).toBeInViewport();
+  });
+
+  test("each step changes the phone, and brings it into view", async ({ page }) => {
+    const step = (name: RegExp) => story(page).getByRole("button", { name });
+    await step(/It talks to the app/).click();
+    await expect(story(page).getByText("More than 268.5 Passing Yards", { exact: true })).toBeInViewport();
+    await step(/I led testing/).click();
+    await story(page).getByRole("button", { name: "Loading" }).click();
+    await expect(story(page).getByRole("button", { name: /for D. Mercer/ })).toHaveCount(0);
+    await step(/We made room/).click();
+    await expect(story(page).getByText("After: scaled up for the expected traffic")).toBeInViewport();
+    await expect(story(page).getByRole("button", { name: /for D. Mercer/ }).first()).toBeVisible();
+  });
+
+  test("links to the live widget", async ({ page }) => {
+    await expect(story(page).getByRole("link", { name: "See the live widget" })).toHaveAttribute("href", "https://pick6.draftkings.com/static-app/osb/merch-widget");
+  });
+
+  test("never makes the page scroll sideways", async ({ page }) => {
+    const main = page.locator("main");
+    expect(await main.evaluate((el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth)).toBe(0);
+  });
 });
 
 test.describe("skill honeycomb", () => {

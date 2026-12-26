@@ -1,9 +1,8 @@
-import { ContributionGraph } from "@/components/ContributionGraph";
 import { Github, Linkedin } from "@/components/BrandIcons";
 import { ScrollLink } from "@/components/ScrollLink";
 import { SkillPool } from "@/components/SkillPool";
+import { WidgetStory } from "@/components/WidgetStory";
 import { buttonVariants } from "@/components/ui/button";
-import { getContributions } from "@/lib/contributions";
 import { cn } from "@/lib/utils";
 import {
   AWS,
@@ -45,6 +44,8 @@ import {
 import { Accessibility, ClipboardCheck, Gamepad2, GitFork, Mail, Network, NotebookPen, Plug, ScanSearch, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 /** In the order the honeycomb highlights them: full-stack and mobile work mixed with agent work first. */
 const SKILLS = [
@@ -101,19 +102,11 @@ function T3Mark({ className }: { className?: string }) {
   return <span className={cn("flex items-center justify-center text-[15px] font-extrabold leading-none tracking-tighter", className)}>T3</span>;
 }
 
-const HOW_I_WORK = {
-  heading: "How one engineer ships like thirty",
-  intro:
-    "I went from merging about 2 pull requests a month to about 70. The difference is a workflow I built around T3 Code, where several agents work at once and I stay in charge of what ships.",
-  steps: [
-    { title: "I write the brief", text: "What to change, and how we’ll know it worked. The skills I’ve written handle the rest of the instructions." },
-    { title: "Agents build side by side", text: "Claude Code and Codex each get their own copy of the repo to plan, build and test in." },
-    { title: "I decide what merges", text: "A fresh agent reviews every change first. Then it’s my call." },
-  ],
-};
+/** Plays in the widget story's phone once `public/` has it. Read at build time. */
+const RECORDING = "/merch-widget.mp4";
 
-export default async function Page() {
-  const contributions = await getContributions("epurban");
+export default function Page() {
+  const hasRecording = existsSync(path.join(process.cwd(), "public", RECORDING));
 
   return (
     <>
@@ -128,8 +121,8 @@ export default async function Page() {
           </h1>
           <p className="mb-4">{`I'm passionate about creating high quality user experiences and performant applications. I help lead frontend development for DraftKings Pick6, and I harness AI to speed up my team's workflows while maintaining the quality, security and performance that customer-facing software requires. SSR web development is my expertise, and I'm also experienced architecting backend services, APIs and AI workflows, and developing mobile applications.`}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <ScrollLink to="how-i-work" className={buttonVariants({ size: "lg" })}>
-              See how I work
+            <ScrollLink to="my-work" className={buttonVariants({ size: "lg" })}>
+              See my work
             </ScrollLink>
             <Link
               href="https://github.com/epurban"
@@ -161,19 +154,9 @@ export default async function Page() {
         </div>
         <SkillPool skills={SKILLS} />
       </section>
-      <section id="how-i-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-0 py-16 md:py-20">
+      <section id="my-work" tabIndex={-1} className="scroll-mt-[50px] outline-none -mx-2 md:mx-0 border-t border-border px-5 md:px-0 py-16 md:py-20">
         <div className="mx-auto md:w-[80vw] lg:w-[90vw] xl:w-[75vw] max-w-[1400px]">
-          <h2 className="mb-3 text-3xl md:text-4xl font-semibold tracking-tighter">{HOW_I_WORK.heading}</h2>
-          <p className="mb-10 max-w-[62ch]">{HOW_I_WORK.intro}</p>
-          <div className="mb-14 grid gap-x-10 gap-y-7 md:grid-cols-3">
-            {HOW_I_WORK.steps.map(({ title, text }) => (
-              <div key={title}>
-                <h3 className="mb-1 text-lg font-semibold tracking-tight">{title}</h3>
-                <p className="text-muted-foreground">{text}</p>
-              </div>
-            ))}
-          </div>
-          {contributions && <ContributionGraph days={contributions} />}
+          <WidgetStory recording={hasRecording ? RECORDING : undefined} />
         </div>
       </section>
     </>
