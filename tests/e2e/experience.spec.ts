@@ -37,42 +37,62 @@ test("lists every project with its logo and links", async ({ page }) => {
     ["View Source", "https://github.com/epurban/EdParty", "_blank"],
     ["Visit Site", "https://ninonline.com", "_blank"],
   ]);
-  await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /in fullscreen$/ })).toHaveCount(4);
 });
 
 test.describe("Lumora video", () => {
   const card = (page: Page) => page.locator('[data-slot="card"]').filter({ hasText: "Lumora is my company" });
-  const isPlaying = (page: Page) => card(page).locator("video").evaluate((video: HTMLVideoElement) => !video.paused && video.currentTime > 0);
+  const inCard = (page: Page) => card(page).locator("video");
+  const isPlaying = (video: Locator) => video.evaluate((el: HTMLVideoElement) => !el.paused && el.currentTime > 0);
+  const scrollTo = (page: Page, target: Locator) => target.evaluate((el) => el.scrollIntoView({ block: "center" }));
 
-  test("isn't downloaded until it plays", async ({ page }) => {
+  test("downloads and plays once it is in view, and pauses out of it", async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
     const requests: string[] = [];
     page.on("request", (request) => requests.push(request.url()));
     await page.goto("/experience");
-    await card(page).scrollIntoViewIfNeeded();
     await page.waitForTimeout(1000);
     expect(requests.filter((url) => url.endsWith(".mp4"))).toEqual([]);
-    expect(await isPlaying(page)).toBe(false);
+    await scrollTo(page, inCard(page));
+    await expect.poll(() => isPlaying(inCard(page))).toBe(true);
+    await scrollTo(page, page.getByText("DraftKings Pick6"));
+    await expect.poll(() => isPlaying(inCard(page))).toBe(false);
   });
 
-  test("plays while the card is hovered over", async ({ page, isMobile }) => {
-    test.skip(isMobile, "touch devices have no hover");
+  test("stays paused once paused", async ({ page }) => {
     await page.goto("/experience");
-    await card(page).getByText("Lumora is my company").hover();
-    await expect.poll(() => isPlaying(page)).toBe(true);
-    await page.mouse.move(2, 300);
-    await expect.poll(() => isPlaying(page)).toBe(false);
-  });
-
-  test("the button plays and pauses it by touch", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "touch only");
-    await page.goto("/experience");
-    await card(page).getByText("Lumora is my company").tap();
+    await scrollTo(page, inCard(page));
+    await card(page).getByRole("button", { name: "Pause video" }).click();
     await page.waitForTimeout(500);
-    expect(await isPlaying(page)).toBe(false);
-    await card(page).getByRole("button", { name: "Play video" }).tap();
-    await expect.poll(() => isPlaying(page)).toBe(true);
-    await card(page).getByRole("button", { name: "Pause video" }).tap();
-    await expect.poll(() => isPlaying(page)).toBe(false);
+    expect(await isPlaying(inCard(page))).toBe(false);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("waits for Play with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/experience");
+    await scrollTo(page, inCard(page));
+    await page.waitForTimeout(500);
+    expect(await isPlaying(inCard(page))).toBe(false);
+    await card(page).getByRole("button", { name: "Play video" }).click();
+    await expect.poll(() => isPlaying(inCard(page))).toBe(true);
+  });
+
+  test("opens in fullscreen where it was, and Escape returns to the card", async ({ page }) => {
+    await page.goto("/experience");
+    await scrollTo(page, inCard(page));
+    await expect.poll(() => inCard(page).evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(1);
+    const opener = page.getByRole("button", { name: "Open Lumora video in fullscreen" });
+    await opener.click();
+    const large = page.getByRole("dialog", { name: "Lumora video" }).locator("video");
+    await expect.poll(() => isPlaying(large)).toBe(true);
+    expect(await large.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(1);
+    expect(await isPlaying(inCard(page))).toBe(false);
+    expect((await large.boundingBox())!.width).toBeGreaterThan(page.viewportSize()!.width * 0.85);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect.poll(() => isPlaying(inCard(page))).toBe(true);
   });
 });
 
